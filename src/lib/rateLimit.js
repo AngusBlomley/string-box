@@ -8,6 +8,8 @@ export function clientIp(req) {
 }
 
 export function allow(key, limit, windowMs) {
+    // Off in local development so the order-loop test can run repeatedly.
+    if (process.env.NODE_ENV === 'development') return true;
     const now = Date.now();
     const hits = (buckets.get(key) || []).filter((t) => now - t < windowMs);
     if (hits.length >= limit) {

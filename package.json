@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:orders": "node scripts/order-loop.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
