@@ -1,110 +1,70 @@
 /* eslint-disable react/no-unescaped-entities */
 import Image from 'next/image';
-import '../../app/globals.css';
-import useFadeLeft from '../animations';
+
+// Left to right along the chart, each one a step higher than the last.
+const TYPES = [
+    {
+        name: 'Natural Gut',
+        step: 'lg:mt-36',
+        points: [
+            'The deepest ball pocket: the ball keeps more of its shape, so more of its incoming energy is retained.',
+            'The most efficient energy return of any string.',
+            'Adds power and comfort, with the most shock and vibration reduction.',
+        ],
+    },
+    {
+        name: 'Multifilament',
+        step: 'lg:mt-24',
+        points: [
+            'Designed to perform like natural gut at a more affordable price.',
+            'Not affected by moisture.',
+        ],
+    },
+    {
+        name: 'Synthetic Gut',
+        step: 'lg:mt-12',
+        points: [
+            'Also called solid core: a single core with outer wraps, returning less energy to the ball.',
+            'A crisp feel for players who want solid performance and value. Many variations are available.',
+        ],
+    },
+    {
+        name: 'Polyester',
+        step: 'lg:mt-0',
+        points: [
+            "A longer dwell time (the time the ball is on the strings) flattens the ball more, for more control. Less energy is returned, which suits the stiffer, more powerful racquets of today's game.",
+            'A firmer feel. Best for fast swing speeds.',
+        ],
+    },
+];
 
 function StringTypes() {
-
-    useFadeLeft();
-
     return (
-        <section id="string-types" className="py-0 w-9/12 mx-auto mt-36 max-lg:mx-0 max-lg:mt-5 max-xl:w-full">
-            <div className="ml-20 mb-10 mt-0 relative max-lg:ml-10 max-lg:my-0 max-lg:mt-0">
-                <div className="h-40 w-14 bg-clay-red absolute -z-10 -top-0 max-lg:-top-8 max-lg:h-40"></div>
-                <h2 className="leading-snug ml-8 mt-0 text-5xl font-hiraKakuW8 font-bold text-midnight-blue z-10 relative max-lg:text-5xl max-lg:mt-10 max-lg:-mb-20 max-lg:leading-snug ">
+        <section id="string-types" className="scroll-mt-24 w-9/12 mx-auto mt-40 max-xl:w-full max-xl:px-6 max-lg:mt-24">
+            <div className="ml-20 mb-14 relative max-lg:ml-0 max-lg:mb-10">
+                <div className="h-36 w-14 bg-clay-red absolute -z-10 top-0"></div>
+                <h2 className="leading-snug ml-8 pt-2 text-5xl font-hiraKakuW8 font-bold text-midnight-blue relative">
                     STRING <br></br>TYPES
                 </h2>
             </div>
-            <div className="border-b-8 border-l-8 border-black leading-normal px-20 pb-20 mt-0 grid grid-cols-4 gap-y-10 border-5 max-lg:grid-cols-1 max-lg:mt-0 max-lg:mx-0 max-lg:my-0 max-lg:py-0 max-lg:pl-20 max-lg:pr-10 max-lg:border-0">
-                <h2 className='absolute text-2xl font-hiraKakuW8 text-midnight-blue transform -translate-x-20 translate-y-10 -rotate-90 max-lg:hidden'>Tension</h2>
-                <Image
-                    alt="grid"
-                    src="/images/svg/grid.svg"
-                    height={1500}
-                    width={1500}
-                    className='absolute left-1/2 -translate-x-1/2 -translate-y-80 w-1500 h-1500 py-44 -z-20'
-                />
-
-                {/* 
-                <Image
-                    alt="line"
-                    src="/images/svg/line.svg"
-                    height={1000}
-                    width={1000}
-                    className='absolute left-1/2 transform -translate-x-1/2 -translate-y-20'
-                />
-                */}
-
-                {/*Row 1*/}
-                <div></div>
-                <div></div>
-                <div></div>
-                <div>
-                    <Image
-                        alt="ball-1"
-                        src="/images/svg/ball1.svg"
-                        height={200}
-                        width={200}
-                        className='max-lg:hidden'
-                    />
+            <div className="relative isolate overflow-hidden lg:border-b-8 lg:border-l-8 border-black lg:pl-16 lg:pr-10 lg:pt-12 lg:pb-20">
+                <Image alt="" src="/images/svg/grid.svg" height={1500} width={1500} className="absolute inset-0 w-full h-full object-cover -z-10 max-lg:hidden" />
+                <Image alt="" src="/images/svg/ball1.svg" height={120} width={120} className="absolute left-20 top-6 max-lg:hidden" />
+                <span className="absolute left-3 top-6 text-lg font-hiraKakuW8 text-midnight-blue [writing-mode:vertical-rl] rotate-180 max-lg:hidden">Tension</span>
+                <span className="absolute right-6 bottom-3 text-lg font-hiraKakuW8 text-midnight-blue max-lg:hidden">Tension</span>
+                <div className="grid grid-cols-4 gap-10 items-start max-lg:grid-cols-1">
+                    {TYPES.map((type) => (
+                        <div key={type.name} className={type.step}>
+                            <h3 className="flex items-center gap-3 font-hiraKakuW8 font-extrabold text-lg text-midnight-blue">
+                                <span className="h-6 w-6 bg-clay-red rounded-full shrink-0"></span>
+                                {type.name}
+                            </h3>
+                            <ul className="list-disc list-outside ml-9 mt-2 leading-relaxed">
+                                {type.points.map((point) => <li key={point} className="mt-3">{point}</li>)}
+                            </ul>
+                        </div>
+                    ))}
                 </div>
-
-                {/*Row 2*/}
-                <div></div>
-                <div></div>
-                <div></div>
-                <div className='w-full max-lg:w-full'>
-                    <div className='h-7 w-7 bg-clay-red rounded-3xl -mb-7 -ml-10'></div>
-                    <h1 className='font-hiraKakuW8 font-extrabold text-lg text-midnight-blue'>Polyester</h1>
-                    <ul className='list-disc list-outside'>
-                        <li className='mt-2'>A longer 'dwell-time' (time ball is on the strings) creates maximum 'flattening' of the ball for more control. Energy return is less - allowing players to use stiffer, more powerful racquets for today's game.</li>
-                        <li className='mt-2'>Less energy return to the ball, a 'firmer-feel' giving extreme potential. Best for fast swing-speeds.</li>
-                    </ul>
-                </div>
-
-                {/*Row 3*/}
-                <div></div>
-                <div></div>
-                <div className='col-span-2'>
-                    <div className='h-7 w-7 bg-clay-red rounded-3xl -mb-7 -ml-10'></div>
-                    <h1 className='font-hiraKakuW8 font-extrabold text-lg text-midnight-blue'>Solid Core</h1>
-                    <ul className='list-disc list-outside w-4/6 max-lg:w-full'>
-                        <li className='mt-2'>Commonly referred to as synthetic gut, the core with outer-wraps returns less energy to the ball.</li>
-                        <li className='mt-2'>A nice crisp feel for a player who seeks basics in performance and value. Numerous variations can be found.</li>
-                    </ul>
-                </div>
-
-                {/*Row 4*/}
-                <div><Image
-                    alt="ball-2"
-                    src="/images/svg/ball2.svg"
-                    height={200}
-                    width={200}
-                    className='absolute w-80 h-80 -translate-y-56 -translate-x-28 max-lg:hidden'
-                /></div>
-                <div className='col-span-2'>
-                    <div className='h-7 w-7 bg-clay-red rounded-3xl -mb-7 -ml-10'></div>
-                    <h1 className=' font-hiraKakuW8 font-extrabold text-lg text-midnight-blue'>Multi Fiber</h1>
-                    <ul className='list-disc list-outside w-4/6 max-lg:w-full'>
-                        <li className='mt-2'>Designed to perform like natural gut at a more affordable price.</li>
-                        <li className='mt-2'>Is not negatively effected by moisture.</li>
-                    </ul>
-                </div>
-                <div></div>
-
-                {/*Row 5*/}
-                <div className='col-span-2'>
-                    <div className='h-7 w-7 bg-clay-red rounded-3xl -mb-7 -ml-10'></div>
-                    <h1 className=' font-hiraKakuW8 font-extrabold text-lg text-midnight-blue'>Natural Gut</h1>
-                    <ul className='list-disc list-outside w-4/6 max-lg:w-full'>
-                        <li className='mt-2'>Maximum ball-pocket depth helps retain more of the ball's incoming energy due to the ball retaining more of its original shape.</li>
-                        <li className='mt-2'>Most efficient return of energy received.</li>
-                        <li className='mt-2'>Gut adds power, comfort, and max shock/vibration reduction.</li>
-                    </ul>
-                </div>
-                <div></div>
-                <div className='flex justify-end items-end'><h2 className='text-2xl font-hiraKakuW8 text-midnight-blue transform translate-x-16 translate-y-16 max-lg:hidden'>Tension</h2></div>
-
             </div>
         </section>
     );

@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# StringBox
 
-## Getting Started
+Racquet restringing by post or drop-off. Customers book online, pay by bank transfer, and follow their order on a private tracking page. The owner runs everything from a password-protected order board.
 
-First, run the development server:
+## Run it locally
+
+Needs Node 22.5 or newer (it uses Node's built-in SQLite).
 
 ```bash
+npm install
+cp .env.example .env.local   # then set ADMIN_PASSWORD and the business details
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Page | What it is |
+|---|---|
+| `/stringing` | Booking form |
+| `/order/<ref>?t=<token>` | The customer's private tracking page |
+| `/track` | Find an order by reference and email |
+| `/admin` | Order board: mark paid, received, strung, returned |
+| `/dev/outbox` | Every email the site has produced |
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## How it works
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+- **Orders** live in a SQLite file at `.data/stringbox.db` (`src/lib/db.js`, `src/lib/orders.js`).
+- **Prices** are in `src/lib/pricing.js` and are always worked out on the server.
+- **Payment** is by bank transfer or cash; the owner marks an order paid. `PAYMENT_TIMING` chooses whether customers pay after booking (`upfront`) or once the racquet is strung (`when-ready`).
+- **Emails** are written to the outbox table. They are only sent for real when `RESEND_API_KEY` is set.
+- **Business details** (bank account, addresses) come from environment variables, never from the repository.
 
-## Learn More
+## Going live
 
-To learn more about Next.js, take a look at the following resources:
+The site needs a host that runs Next.js server routes, and a hosted database.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Database:** orders are stored through libSQL. Locally that is the file `.data/stringbox.db`. For the live site create a Turso database and set `DATABASE_URL` (`libsql://...`) and `DATABASE_AUTH_TOKEN`. The tables are created on first use.
+- **Host:** any Next.js host works (Netlify, Vercel Pro, Cloudflare via OpenNext). Vercel's Hobby plan is for non-commercial use only.
+- **Before launch:** set a strong `ADMIN_PASSWORD`, the real business details, `SITE_URL`, `RESEND_API_KEY`, the Stripe keys and `CALENDAR_KEY`. Have the owner read `/terms` and `/privacy`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+## Offers
 
-## Deploy on Vercel
+- `PROMO_CODES`: `CODE:10%`, `CODE:£5`, or with a last valid day `CODE:10%:2026-12-31`.
+- `NEXT_PUBLIC_MULTI_RACQUET_DISCOUNT`: for example `3:10%` gives 10% off the restring price for three or more racquets in one order. A promo code applies after it.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Calendar
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+With `CALENDAR_KEY` set, the order board shows a private address that Google Calendar can subscribe to (Other calendars, From URL). It lists each open order on its stringing day and is read-only.

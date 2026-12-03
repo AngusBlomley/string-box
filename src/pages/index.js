@@ -1,17 +1,28 @@
 /* eslint-disable react/no-unescaped-entities */
-import '../app/globals.css'
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import Link from 'next/link';
 import ContactForm from "../components/index/contact";
 import Footer from "../components/globals/footer";
 import Header from "../components/index/headerIndex";
 import Service from "../components/index/service";
 import StringTypes from "../components/index/stringTypes";
 import About from "../components/index/about";
+import Pricing from "../components/index/pricing";
+import BookCta from "../components/index/bookCta";
+import { STRINGS, formatPence } from "@/lib/pricing";
+import { paymentTiming } from "@/lib/business";
+import { cardEnabled } from "@/lib/stripe";
 
-export default function Index() {
+export async function getStaticProps() {
+  return { props: { timing: paymentTiming(), card: cardEnabled() } };
+}
+
+const FROM_PRICE = formatPence(Math.min(...STRINGS.filter((s) => s.id !== "own").map((s) => s.pricePence))).replace(".00", "");
+
+export default function Index({ timing, card }) {
 
   return (
-    <main>
+    <main className="font-karla">
       <div className="px-40 max-lg:px-5">
         <video
           src="videos/video.mp4"
@@ -32,15 +43,23 @@ export default function Index() {
           </div>
 
           <div className=" font-karla text-white mt-10 w-full mx-auto">
-            <p>Re-Stringing your racquet can improve performance and prolong its life.
-              <br></br>With 40 years of professional hand stringing experience.</p>
+            <p>Restringing your racquet improves its performance and prolongs its life.
+              <br></br>Strung by hand, with 40 years of professional experience.</p>
+            <p className="mt-4 font-bold text-lg">From {FROM_PRICE} per racquet, string included. Post it or drop it off.</p>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <Link href="/stringing" className="bg-clay-red text-white font-bold px-6 py-3 rounded hover:opacity-90">Book a restring</Link>
+              <Link href="/track" className="border border-white text-white font-bold px-6 py-3 rounded hover:bg-white hover:text-black">Track my order</Link>
+            </div>
           </div>
         </section>
       </div>
 
-      <Service id="service" />
+      <Service timing={timing} card={card} />
+      <Pricing card={card} />
       <About />
+      <BookCta title="You box it. We string it." text="Book in two minutes. No account needed." />
       <StringTypes id="string-types" />
+      <BookCta title="Know what you want?" text="Pick your string and tension, and we will take it from there." />
       <ContactForm id="contact" />
       <Footer />
     </main>

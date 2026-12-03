@@ -1,123 +1,271 @@
-import Image from "next/image";
 import React, { useState, useEffect } from 'react';
-import '../app/globals.css'
-import Footer from "@/components/globals/footer";
-import Header_global from "@/components/globals/headerGlobal";
-import { addToCart } from '../store/actions/cartActions';
-import { useDispatch } from "react-redux";
+import { useRouter } from 'next/router';
+import Footer from '@/components/globals/footer';
+import Header_global from '@/components/globals/headerGlobal';
+import { Field, inputClass, labelClass, buttonClass, formatDay } from '@/components/order/ui';
+import { STRINGS, PATTERNS, MAX_RACQUETS, MIN_TENSION, MAX_TENSION, quote, formatPence, multiRacquetOffer } from '@/lib/pricing';
+import { paymentTiming } from '@/lib/business';
+import { cardEnabled } from '@/lib/stripe';
 
-export default function Stringing() {
+export async function getServerSideProps() {
+    return { props: { timing: paymentTiming(), card: cardEnabled() } };
+}
 
-    const [tension, setTension] = useState('50');
-    const [pattern, setPattern] = useState('standard');
-    const [crossing, setCrossing] = useState('main_top');
-    const [message, setMessage] = useState('');
-    const dispatch = useDispatch();
-    const stringID = `string-${tension}-${pattern}-${crossing}`;
+const EMPTY = {
+    racquets: '1', racquetModel: '', stringType: STRINGS[0].id, tension: '52', pattern: 'standard', notes: '',
+    method: 'post', addressLine1: '', addressLine2: '', city: '', postcode: '',
+    name: '', email: '', phone: '', website: '', promoCode: '', dropoffDate: '',
+};
 
-    const handleAddToCartClick = (event) => {
-        const button = event.target;
-        animateButton(button);
-    };
+export default function Stringing({ timing, card }) {
+    const router = useRouter();
+    const [form, setForm] = useState(EMPTY);
+    const [errors, setErrors] = useState({});
+    const [failure, setFailure] = useState('');
+    const [sending, setSending] = useState(false);
 
-    // Function to animate the button
-    const animateButton = (button) => {
-        if (button) {
-            button.classList.add('animate-pulse');
-            setTimeout(() => {
-                button.classList.remove('animate-pulse');
-            }, 300);
+    const set = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+    const racquets = Number.parseInt(form.racquets, 10) || 1;
+    const price = quote(form.stringType, racquets, form.method);
+    const offer = multiRacquetOffer();
+    const [availability, setAvailability] = useState(null);
+
+    // Which days have room depends on how many racquets are in the order.
+    useEffect(() => {
+        let live = true;
+        fetch('/api/availability?racquets=' + racquets).then((r) => r.json()).then((data) => {
+            if (!live) return;
+            setAvailability(data);
+            setForm((f) => {
+                const chosen = data.days.find((d) => d.date === f.dropoffDate);
+                return chosen && !chosen.full ? f : { ...f, dropoffDate: '' };
+            });
+        }).catch(() => {});
+        return () => { live = false; };
+    }, [racquets]);
+
+    const [promo, setPromo] = useState(null);
+    const [promoMessage, setPromoMessage] = useState('');
+
+    // Re-check the code whenever the order it applies to changes.
+    useEffect(() => {
+        if (!promo) return;
+        let live = true;
+        fetch('/api/promo', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: promo.code, stringType: form.stringType, racquets: form.racquets, method: form.method }),
+        }).then((r) => (r.ok ? r.json() : null)).then((data) => {
+            if (live && data) setPromo(data);
+        }).catch(() => {});
+        return () => { live = false; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [form.stringType, form.racquets, form.method]);
+
+    const applyCode = async () => {
+        setPromoMessage('');
+        if (!form.promoCode.trim()) return;
+        try {
+            const res = await fetch('/api/promo', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: form.promoCode, stringType: form.stringType, racquets: form.racquets, method: form.method }),
+            });
+            const data = await res.json();
+            if (res.ok) {
+                setPromo(data);
+                setPromoMessage('');
+            } else {
+                setPromo(null);
+                setPromoMessage(data.error || 'That code is not valid.');
+            }
+        } catch (err) {
+            setPromoMessage('Could not check the code. Please try again.');
         }
     };
 
-    const handleSubmit = (event) => {
-        event.preventDefault();
-        const stringPreferences = {
-            id: stringID,
-            name: `Custom String - ${pattern}`,
-            price: 25,
-            quantity: 1,
-            imageUrl: '/images/icons/racquet.svg',
-            tension,
-            pattern,
-            crossing,
-            message,
-            isCustom: true
-        };
-
-        console.log('Dispatching to cart:', stringPreferences);
-        dispatch(addToCart(stringPreferences));
-
-        resetForm();
+    const removeCode = () => {
+        setPromo(null);
+        setPromoMessage('');
+        setForm({ ...form, promoCode: '' });
     };
+    const discountPence = promo ? promo.discountPence : 0;
 
-    const resetForm = () => {
-        setTension('50');
-        setPattern('standard');
-        setCrossing('main_top');
-        setMessage('');
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setSending(true);
+        setErrors({});
+        setFailure('');
+        try {
+            const res = await fetch('/api/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ...form, promoCode: promo ? promo.code : '' }),
+            });
+            const data = await res.json();
+            if (res.ok && data.url) {
+                router.push(data.url);
+                return;
+            }
+            setErrors(data.fields || {});
+            setFailure(data.error || 'Something went wrong. Please try again.');
+        } catch (err) {
+            setFailure('Could not reach the server. Please check your connection and try again.');
+        }
+        setSending(false);
     };
 
     return (
-        <main>
+        <main className="font-karla">
             <Header_global />
-            <div className="flex items-center justify-center min-h-screen bg-gray-100">
-                <div className="flex bg-white shadow-lg justify-between max-md:justify-center">
-
-                    <div className="flex justify-center">
-                        <Image
-                            alt="string"
-                            src="/images/stock/asset3.webp"
-                            width={460}
-                            height={400}
-                            className="max-md:hidden"
-                        />
-                        <form onSubmit={handleSubmit} className="w-[500px] space-y-4 p-10 max-sm:w-screen">
-                            <h2 className="text-xl font-semibold text-gray-800 mb-4">String Preference</h2>
-                            <div className="flex row justify-between">
-                                <h3 className="text-md text-gray-600 mb-8">Choose your preference</h3>
-                                <div className="flex row">
-                                    <p className="text-md text-gray-600 mb-8 line-through">£34.50</p>
-                                    <p className="ml-4 font-bold text-clay-red">£25.00</p>
-                                </div>
-                            </div>
-                            <div>
-                                <label htmlFor="tension" className="block text-sm font-medium text-gray-700">Tension:</label>
-                                <select id="tension" name="tension" value={tension} onChange={e => setTension(e.target.value)} className="border mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
-                                    <option value="50">50 lbs</option>
-                                    <option value="52">52 lbs</option>
-                                    <option value="54">54 lbs</option>
-                                    <option value="56">56 lbs</option>
-                                    <option value="58">58lbs</option>
-                                    <option value="60">60lbs</option>
-                                    <option value="62">62lbs</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label htmlFor="pattern" className="block text-sm font-medium text-gray-700">String pattern:</label>
-                                <select id="pattern" name="pattern" value={pattern} onChange={e => setPattern(e.target.value)} className="border mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
-                                    <option value="standard">Standard</option>
-                                    <option value="fan">Fan</option>
-                                    <option value="custom">Custom</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label htmlFor="crossing" className="block text-sm font-medium text-gray-700">String crossing:</label>
-                                <select id="crossing" name="crossing" value={crossing} onChange={e => setCrossing(e.target.value)} className="border mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
-                                    <option value="main_top">Main strings crossed at the top</option>
-                                    <option value="main_bottom">Main strings crossed at the bottom</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label htmlFor="message" className="block text-sm font-medium text-gray-700">Message:</label>
-                                <textarea id="message" name="message" placeholder="Special requests, messages, notes. Custom string pattern." rows="5" value={message} onChange={e => setMessage(e.target.value)} className="border mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"></textarea>
-                            </div>
-                            <button onClick={handleAddToCartClick} type="submit" className="w-full px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:shadow-outline">Add to cart</button>
-                        </form>
+            <div className="min-h-screen bg-gray-100 pt-28 pb-16 px-4">
+                <form onSubmit={handleSubmit} noValidate className="max-w-3xl mx-auto bg-white shadow-lg p-8 max-sm:p-5 space-y-8">
+                    <div>
+                        <h1 className="text-3xl font-hiraKakuW8 font-bold text-midnight-blue">Book a restring</h1>
+                        <p className="text-gray-600 mt-2">
+                            {timing === 'upfront'
+                                ? 'Book here, then pay ' + (card ? 'securely by card or by bank transfer' : 'by bank transfer') + '. We start work once your payment and racquet have both arrived.'
+                                : 'Book here with nothing to pay now. You pay ' + (card ? 'by card or bank transfer' : 'by bank transfer') + ' once your racquet is strung.'}
+                        </p>
                     </div>
-                </div>
+
+                    <fieldset className="space-y-4">
+                        <legend className="text-lg font-bold text-midnight-blue border-b-2 border-black w-full pb-2 mb-4">1. Your racquet</legend>
+                        <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
+                            <Field id="racquets" label="Number of racquets" error={errors.racquets}>
+                                <select id="racquets" name="racquets" value={form.racquets} onChange={set} className={inputClass}>
+                                    {Array.from({ length: MAX_RACQUETS }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
+                                </select>
+                            </Field>
+                            {offer && <p className="col-span-2 max-sm:col-span-1 text-sm text-grass-green font-bold -mb-2">{offer.percent}% off the restring price when you book {offer.minRacquets} or more racquets together.</p>}
+                            <Field id="racquetModel" label="Racquet make and model (optional)">
+                                <input id="racquetModel" name="racquetModel" value={form.racquetModel} onChange={set} className={inputClass} placeholder="e.g. Wilson Blade 98" />
+                            </Field>
+                            <Field id="stringType" label="String" error={errors.stringType}>
+                                <select id="stringType" name="stringType" value={form.stringType} onChange={set} className={inputClass}>
+                                    {STRINGS.map((s) => <option key={s.id} value={s.id}>{s.label} ({formatPence(s.pricePence)} per racquet)</option>)}
+                                </select>
+                            </Field>
+                            <Field id="tension" label={'Tension in lbs (' + MIN_TENSION + ' to ' + MAX_TENSION + ')'} error={errors.tension}>
+                                <input id="tension" name="tension" type="number" min={MIN_TENSION} max={MAX_TENSION} value={form.tension} onChange={set} className={inputClass} />
+                            </Field>
+                            <Field id="pattern" label="String pattern" error={errors.pattern}>
+                                <select id="pattern" name="pattern" value={form.pattern} onChange={set} className={inputClass}>
+                                    {PATTERNS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+                                </select>
+                            </Field>
+                        </div>
+                        <Field id="notes" label="Notes (optional)">
+                            <textarea id="notes" name="notes" rows="3" value={form.notes} onChange={set} className={inputClass} placeholder="Special requests, a specific string brand, different tensions for mains and crosses." />
+                        </Field>
+                    </fieldset>
+
+                    <fieldset className="space-y-4">
+                        <legend className="text-lg font-bold text-midnight-blue border-b-2 border-black w-full pb-2 mb-4">2. Getting it to us</legend>
+                        <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
+                            {[
+                                { id: 'post', title: 'By post', text: 'You post it to us. We post it back, tracked.' },
+                                { id: 'dropoff', title: 'Drop-off and collect', text: 'You bring it in and collect it when ready.' },
+                            ].map((m) => (
+                                <label key={m.id} htmlFor={'method-' + m.id} className={'border-2 rounded-md p-4 cursor-pointer ' + (form.method === m.id ? 'border-midnight-blue bg-off-white' : 'border-gray-200')}>
+                                    <input id={'method-' + m.id} type="radio" name="method" value={m.id} checked={form.method === m.id} onChange={set} className="mr-2" />
+                                    <span className="font-bold">{m.title}</span>
+                                    <span className="block text-sm text-gray-600 mt-1">{m.text}</span>
+                                </label>
+                            ))}
+                        </div>
+                        {errors.method && <p className="text-sm text-clay-red" role="alert">{errors.method}</p>}
+                        {form.method === 'dropoff' && (
+                            <Field id="dropoffDate" label="Which day will you drop it off?" error={errors.dropoffDate}>
+                                <select id="dropoffDate" name="dropoffDate" value={form.dropoffDate} onChange={set} className={inputClass + ' max-w-sm'}>
+                                    <option value="">Choose a day</option>
+                                    {(availability ? availability.days : []).map((d) => (
+                                        <option key={d.date} value={d.date} disabled={d.full}>{formatDay(d.date) + (d.full ? ' (fully booked)' : '')}</option>
+                                    ))}
+                                </select>
+                                <p className="text-sm text-gray-600 mt-2">We reserve a place for your racquet on the day you choose.</p>
+                            </Field>
+                        )}
+                        {form.method === 'post' && availability && availability.turnaround && (
+                            <p className="bg-off-white border-l-4 border-midnight-blue px-4 py-3 text-sm">
+                                {availability.turnaround === 1
+                                    ? 'We have room right now: a racquet arriving today would be strung on our next working day.'
+                                    : 'Current queue: a racquet arriving today would be strung within about ' + availability.turnaround + ' working days.'}
+                            </p>
+                        )}
+                        {form.method === 'post' && (
+                            <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
+                                <div className="col-span-2 max-sm:col-span-1"><p className={labelClass}>Where should we send your racquet back to?</p></div>
+                                <Field id="addressLine1" label="Address line 1" error={errors.addressLine1}>
+                                    <input id="addressLine1" name="addressLine1" autoComplete="address-line1" value={form.addressLine1} onChange={set} className={inputClass} />
+                                </Field>
+                                <Field id="addressLine2" label="Address line 2 (optional)">
+                                    <input id="addressLine2" name="addressLine2" autoComplete="address-line2" value={form.addressLine2} onChange={set} className={inputClass} />
+                                </Field>
+                                <Field id="city" label="Town or city" error={errors.city}>
+                                    <input id="city" name="city" autoComplete="address-level2" value={form.city} onChange={set} className={inputClass} />
+                                </Field>
+                                <Field id="postcode" label="Postcode" error={errors.postcode}>
+                                    <input id="postcode" name="postcode" autoComplete="postal-code" value={form.postcode} onChange={set} className={inputClass} />
+                                </Field>
+                            </div>
+                        )}
+                    </fieldset>
+
+                    <fieldset className="space-y-4">
+                        <legend className="text-lg font-bold text-midnight-blue border-b-2 border-black w-full pb-2 mb-4">3. Your details</legend>
+                        <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
+                            <Field id="name" label="Name" error={errors.name}>
+                                <input id="name" name="name" autoComplete="name" value={form.name} onChange={set} className={inputClass} />
+                            </Field>
+                            <Field id="email" label="Email" error={errors.email}>
+                                <input id="email" name="email" type="email" autoComplete="email" value={form.email} onChange={set} className={inputClass} />
+                            </Field>
+                            <Field id="phone" label="Phone (optional)">
+                                <input id="phone" name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={set} className={inputClass} />
+                            </Field>
+                        </div>
+                        <div className="hidden" aria-hidden="true">
+                            <label htmlFor="website">Leave this empty</label>
+                            <input id="website" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={set} />
+                        </div>
+                    </fieldset>
+
+                    <div>
+                        <label htmlFor="promoCode" className={labelClass}>Promo code (optional)</label>
+                        {promo ? (
+                            <p className="mt-1">
+                                <b>{promo.code}</b> applied. <button type="button" onClick={removeCode} className="underline text-gray-600">Remove</button>
+                            </p>
+                        ) : (
+                            <div className="flex gap-3 mt-1 max-w-sm">
+                                <input id="promoCode" name="promoCode" value={form.promoCode} onChange={set} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); applyCode(); } }} className={inputClass + ' !mt-0 uppercase'} autoComplete="off" />
+                                <button type="button" onClick={applyCode} className="px-4 py-2 border-2 border-midnight-blue text-midnight-blue font-bold rounded-md hover:bg-midnight-blue hover:text-white">Apply</button>
+                            </div>
+                        )}
+                        {(promoMessage || errors.promoCode) && <p className="text-sm text-clay-red mt-1" role="alert">{promoMessage || errors.promoCode}</p>}
+                    </div>
+
+                    <div className="bg-off-white border border-gray-200 rounded-md p-5">
+                        <div className="flex justify-between"><span>Restring × {racquets}</span><span>{formatPence(price.stringPence)}</span></div>
+                        {price.postagePence > 0 && <div className="flex justify-between mt-1"><span>Return postage</span><span>{formatPence(price.postagePence)}</span></div>}
+                        {price.multiDiscountPence > 0 && <div className="flex justify-between mt-1 text-grass-green font-bold"><span>Multi-racquet discount</span><span>-{formatPence(price.multiDiscountPence)}</span></div>}
+                        {promo && <div className="flex justify-between mt-1 text-grass-green font-bold"><span>Discount ({promo.code})</span><span>-{formatPence(discountPence)}</span></div>}
+                        <div className="flex justify-between mt-3 pt-3 border-t border-gray-300 font-bold text-lg"><span>Total</span><span>{formatPence(price.totalPence - discountPence)}</span></div>
+                        <p className="text-sm text-gray-600 mt-2">
+                            {timing === 'upfront'
+                                ? (card ? 'You pay on the next step, by card or bank transfer.' : 'Pay by bank transfer after booking. We send you the account details straight away.')
+                                : 'Nothing to pay now. Pay ' + (card ? 'by card or bank transfer' : 'by bank transfer') + ' when your racquet is ready.'}
+                            {form.method === 'post' && ' The cost of posting your racquet to us is not included.'}
+                        </p>
+                    </div>
+
+                    {failure && <p className="text-clay-red font-bold" role="alert">{failure}</p>}
+                    <p className="text-sm text-gray-600">By booking you agree to our <a href="/terms" target="_blank" rel="noopener" className="underline">terms of service</a>. Our <a href="/privacy" target="_blank" rel="noopener" className="underline">privacy notice</a> explains how we use your details.</p>
+                    <button type="submit" disabled={sending} className={buttonClass + ' w-full'}>{sending ? 'Booking…' : (card && timing === 'upfront' ? 'Book and continue to payment' : 'Book my restring')}</button>
+                </form>
             </div>
             <Footer />
         </main>
     );
-};
+}

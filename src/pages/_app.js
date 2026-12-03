@@ -1,21 +1,15 @@
-import { Provider } from 'react-redux';
-import { Elements } from '@stripe/react-stripe-js';
-import { loadStripe } from '@stripe/stripe-js';
-import { SessionProvider, useSession } from 'next-auth/react';
-import store from '../store/store';
+import '../app/globals.css';
+import Head from 'next/head';
 
-const stripePromise = loadStripe('pk_test_51PECVeP4ks6btmvuWTAssR46txSFp3QOdSMLIPyU5VZPMp4Gb3INjrojI5j3RomkMWcNUOZe9tGlrbNxByqT71Rx004ju8ZuCc');
-
-function MyApp({ Component, pageProps }) {
+export default function MyApp({ Component, pageProps }) {
     return (
-        <SessionProvider session={pageProps.session}>
-            <Provider store={store}>
-                <Elements stripe={stripePromise}>
-                    <Component {...pageProps} />
-                </Elements>
-            </Provider>
-        </SessionProvider>
+        <>
+            <Head>
+                <title>StringBox | Racquet restringing by post or drop-off</title>
+                <meta name="description" content="Hand-strung tennis racquets with 40 years of experience. Book online, post or drop off your racquet, and track it until it is back with you." />
+                <meta name="viewport" content="width=device-width, initial-scale=1" />
+            </Head>
+            <Component {...pageProps} />
+        </>
     );
 }
-
-export default MyApp;

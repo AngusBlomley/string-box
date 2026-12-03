@@ -1,11 +1,19 @@
+import Link from 'next/link';
 
 function Footer() {
-
     return (
         <footer className="bg-gray-800 text-white text-center p-4">
-            <h5 className="text-sm font-medium">© 2023 STRINGBOX. All rights reserved.</h5>
+            <p className="text-sm font-medium">© {new Date().getFullYear()} STRINGBOX. All rights reserved.</p>
+            <p className="text-sm mt-1 opacity-70">
+                <Link href="/stringing" className="hover:underline">Book a restring</Link>
+                <span className="mx-2">·</span>
+                <Link href="/track" className="hover:underline">Track my order</Link>
+                <span className="mx-2">·</span>
+                <Link href="/terms" className="hover:underline">Terms</Link>
+                <span className="mx-2">·</span>
+                <Link href="/privacy" className="hover:underline">Privacy</Link>
+            </p>
         </footer>
-
     );
 }
 

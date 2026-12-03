@@ -35,6 +35,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local order database
+/.data
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
