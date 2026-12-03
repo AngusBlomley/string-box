@@ -156,7 +156,7 @@ async function main() {
     check('Track-my-order refuses the wrong email', (await post('/api/orders/find', { ref, email: 'someone-else@example.com' })).status === 404);
     await expectEmail(ref, 0, /booking/i, 'Customer booking email');
     const ownerMail = (await emailsFor(ref)).find((m) => /^New booking/.test(m.subject));
-    check('Owner new-booking email', Boolean(ownerMail), ownerMail ? 'to ' + ownerMail.to + ', ' + ownerMail.delivery : 'missing');
+    check('Owner new-booking email', Boolean(ownerMail) && ownerMail.delivery === (sending ? 'sent' : 'local only'), ownerMail ? 'to ' + ownerMail.to + ', ' + ownerMail.delivery : 'missing');
 
     head('4. Owner signs in to the order board');
     if (!env.ADMIN_PASSWORD) throw new Error('ADMIN_PASSWORD is not set in .env.local');
