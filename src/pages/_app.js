@@ -10,6 +10,11 @@ export default function MyApp({ Component, pageProps }) {
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
             </Head>
             <Component {...pageProps} />
+            {process.env.NEXT_PUBLIC_DEMO === '1' && (
+                <div className="fixed bottom-0 inset-x-0 z-50 bg-clay-red text-white text-center text-sm font-karla px-4 py-2 shadow-lg">
+                    Preview only. StringBox is not open yet: prices, addresses and bank details are examples, and card payments are in test mode.
+                </div>
+            )}
         </>
     );
 }
