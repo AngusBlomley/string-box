@@ -8,6 +8,10 @@ export default function MyApp({ Component, pageProps }) {
                 <title>StringBox | Racquet restringing by post or drop-off</title>
                 <meta name="description" content="Hand-strung tennis racquets with 40 years of experience. Book online, post or drop off your racquet, and track it until it is back with you." />
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
+                <link rel="icon" href="/favicon.ico" sizes="48x48" />
+                <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+                <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+                <meta name="theme-color" content="#2A3756" />
             </Head>
             <Component {...pageProps} />
             {process.env.NEXT_PUBLIC_DEMO === '1' && (
