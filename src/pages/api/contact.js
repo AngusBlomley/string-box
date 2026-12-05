@@ -1,4 +1,4 @@
-import { sendEmail } from '@/lib/email';
+import { render, sendEmail } from '@/lib/email';
 import { business } from '@/lib/business';
 import { allow, clientIp } from '@/lib/rateLimit';
 
@@ -17,10 +17,10 @@ export default async function handler(req, res) {
     if (!name || !message || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
         return res.status(400).json({ error: 'Please fill in your name, a valid email address and a message.' });
     }
-    await sendEmail({
-        to: business().ownerEmail,
-        subject: 'Website message from ' + name,
-        text: 'From: ' + name + ' <' + email + '>\n\n' + message,
-    });
+    const mail = render('Website message from ' + name, [
+        { rows: [['From', name], ['Email', email]] },
+        { p: message },
+    ], 'Reply to this email to answer ' + name + '.');
+    await sendEmail({ to: business().ownerEmails, ...mail, replyTo: email });
     return res.status(200).json({ ok: true });
 }

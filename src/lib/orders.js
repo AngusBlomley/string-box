@@ -40,6 +40,8 @@ export async function createOrder(input) {
     const tension = Number.parseInt(input.tension, 10);
     const stringType = clean(input.stringType, 30);
     const pattern = clean(input.pattern, 30) || 'standard';
+    // Optional and separate from the terms: restring reminders and the occasional offer.
+    const marketing = input.marketing === true || input.marketing === 'true' || input.marketing === 'on';
     const address = {
         line1: clean(input.addressLine1, 120),
         line2: clean(input.addressLine2, 120),
@@ -84,17 +86,19 @@ export async function createOrder(input) {
     await db.prepare(
         'INSERT INTO orders (ref, token, status, created_at, updated_at, name, email, phone, method,' +
         ' address_line1, address_line2, city, postcode, racquets, racquet_model, string_type, tension,' +
-        ' pattern, notes, string_pence, postage_pence, total_pence, promo_code, discount_pence, scheduled_date, multi_discount_pence)' +
-        ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        ' pattern, notes, string_pence, postage_pence, total_pence, promo_code, discount_pence, scheduled_date, multi_discount_pence, marketing_opt_in)' +
+        ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     ).run(
         ref, token, 'booked', now, now, name, email, phone, method,
         method === 'post' ? address.line1 : '', method === 'post' ? address.line2 : '',
         method === 'post' ? address.city : '', method === 'post' ? address.postcode : '',
         racquets, clean(input.racquetModel, 120), stringType, tension,
         pattern, clean(input.notes, 1000), price.stringPence, price.postagePence, price.totalPence - discountPence,
-        promo ? promo.code : null, discountPence, dropoffDate || null, price.multiDiscountPence
+        promo ? promo.code : null, discountPence, dropoffDate || null, price.multiDiscountPence, marketing ? 1 : 0
     );
     await db.prepare('INSERT INTO events (ref, status, at) VALUES (?, ?, ?)').run(ref, 'booked', now);
+    // Ticking the box again undoes an earlier unsubscribe.
+    if (marketing) await db.prepare('DELETE FROM unsubscribed WHERE email = ?').run(email);
     return await getOrder(ref);
 }
 

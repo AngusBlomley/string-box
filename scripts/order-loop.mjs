@@ -94,6 +94,7 @@ async function emailsFor(ref) {
     return r.rows.map((row) => ({ to: row[0], subject: row[1], delivery: row[2] }));
 }
 const created = [];
+let unsubscribedBefore = true; // set false when the test adds the unsubscribe row itself
 const sending = Boolean(env.RESEND_API_KEY);
 async function expectEmail(ref, before, match, label) {
     const all = await emailsFor(ref);
@@ -117,8 +118,8 @@ const customer = {
 async function main() {
     console.log(C.b + 'StringBox order-loop test' + C.x);
     console.log(C.d + 'Site ' + BASE + ' | database ' + (env.DATABASE_URL ? 'hosted' : 'local file') + ' | emails ' + (sending ? 'sent through Resend' : 'kept in the local outbox') +
-        ' | card ' + (env.STRIPE_SECRET_KEY ? 'Stripe ' + (env.STRIPE_SECRET_KEY.startsWith('sk_live') ? 'LIVE' : 'test') : 'off') + ' | payment ' + timing + C.x);
-    if (env.STRIPE_SECRET_KEY && env.STRIPE_SECRET_KEY.startsWith('sk_live')) throw new Error('Refusing to run with a live Stripe key.');
+        ' | card ' + (env.STRIPE_SECRET_KEY ? 'Stripe ' + (/^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY) ? 'LIVE' : 'test') : 'off') + ' | payment ' + timing + C.x);
+    if (env.STRIPE_SECRET_KEY && /^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY)) throw new Error('Refusing to run with a live Stripe key.');
     if (sending && EMAIL.endsWith('@example.com')) console.log(C.y + 'Emails are switched on but the test address is ' + EMAIL + '; pass --email to receive them.' + C.x);
 
     head('1. Site is up');
@@ -153,6 +154,9 @@ async function main() {
     const page = await get(link);
     check('Private tracking page opens', page.status === 200 && plain(page.text).includes(ref), String(page.status));
     check('Tracking page refuses a wrong token', (await get('/order/' + ref + '?t=' + 'x'.repeat(32))).status === 404);
+    const slip = await get('/slip/' + ref + '?t=' + tokenOf(link));
+    check('Booking slip opens with a QR code to the order board', slip.status === 200 && plain(slip.text).includes(ref) && slip.text.includes('<svg') && page.text.includes('/slip/' + ref), String(slip.status));
+    check('Booking slip refuses a wrong token', (await get('/slip/' + ref + '?t=' + 'x'.repeat(32))).status === 404);
     const found = await post('/api/orders/find', { ref, email: EMAIL });
     check('Track-my-order finds it by reference and email', found.status === 200, String(found.status));
     check('Track-my-order refuses the wrong email', (await post('/api/orders/find', { ref, email: 'someone-else@example.com' })).status === 404);
@@ -261,6 +265,46 @@ async function main() {
             await expectEmail(dref, n, /cancelled/i, 'Customer cancellation email');
         }
     } else skip('Drop-off booking', 'no working day with room');
+
+    head('9. Restring reminder and unsubscribe');
+    const fan = await post('/api/orders', { ...customer, marketing: true });
+    if (!check('Order with the marketing box ticked', fan.status === 201, fan.json && (fan.json.ref || JSON.stringify(fan.json.fields)))) return;
+    const mref = fan.json.ref;
+    const mtoken = tokenOf(fan.json.url);
+    created.push(mref);
+    const optIn = (await db.execute({ sql: 'SELECT marketing_opt_in FROM orders WHERE ref = ?', args: [mref] })).rows[0][0];
+    check('Opt-in stored', Number(optIn) === 1);
+    // Take it through to returned: paid by hand, then received, strung and posted back.
+    const steps = [{ action: 'paid' }, {}, {}, { courier: 'Royal Mail', trackingNumber: 'LT000000000GB' }];
+    let through = true;
+    for (const s of steps) through = through && (await post('/api/admin/orders/' + mref, s, { auth: true })).status === 200;
+    if (!check('Taken through to returned', through)) return;
+    const reminderDays = Number.parseInt(env.RESTRING_REMINDER_DAYS, 10) > 0 ? Number.parseInt(env.RESTRING_REMINDER_DAYS, 10) : 90;
+    const cron = (q) => post('/api/cron/reminders' + q, undefined, { auth: true });
+    let due = await cron('?ref=' + mref);
+    check('No reminder before it is due', due.status === 200 && due.json.sent.length === 0, JSON.stringify(due.json));
+    // Pretend it went back reminderDays + 1 days ago.
+    await db.execute({ sql: "UPDATE events SET at = ? WHERE ref = ? AND status = 'returned'", args: [new Date(Date.now() - (reminderDays + 1) * 86400000).toISOString(), mref] });
+    check('Reminder run refuses a stranger', (await post('/api/cron/reminders')).status === 401);
+    n = await emailCount(mref);
+    due = await cron('?ref=' + mref);
+    check('Reminder sent when due', due.status === 200 && due.json.sent.includes(mref), JSON.stringify(due.json));
+    await expectEmail(mref, n, /^Time for a restring/, 'Customer reminder email');
+    due = await cron('?ref=' + mref);
+    check('Reminder is sent only once', due.status === 200 && due.json.sent.length === 0, JSON.stringify(due.json));
+    const csv = await get('/api/admin/mailing-list.csv', { auth: true });
+    check('Mailing list includes the customer', csv.status === 200 && csv.text.includes(EMAIL));
+    check('Mailing list needs a sign-in', (await get('/api/admin/mailing-list.csv')).status === 401);
+    const unsubPage = await get('/unsubscribe?ref=' + mref + '&t=' + mtoken);
+    check('Unsubscribe page asks first', unsubPage.status === 200 && /Stop restring reminders/.test(plain(unsubPage.text)));
+    check('Unsubscribe refuses a wrong token', (await post('/api/unsubscribe?ref=' + mref + '&t=wrong')).status === 404);
+    unsubscribedBefore = Boolean((await db.execute({ sql: 'SELECT 1 FROM unsubscribed WHERE email = ?', args: [EMAIL] })).rows.length);
+    const one = await call('POST', '/api/unsubscribe?ref=' + mref + '&t=' + mtoken, undefined, {
+        raw: 'List-Unsubscribe=One-Click', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    });
+    check('One-click unsubscribe works', one.status === 200);
+    const csv2 = await get('/api/admin/mailing-list.csv', { auth: true });
+    check('Unsubscribed customer left off the mailing list', csv2.status === 200 && !csv2.text.includes(EMAIL));
 }
 
 let crashed = null;
@@ -270,6 +314,7 @@ try {
     crashed = err;
 } finally {
     if (created.length && !KEEP) {
+        if (!unsubscribedBefore) await db.execute({ sql: 'DELETE FROM unsubscribed WHERE email = ?', args: [EMAIL] });
         for (const ref of created) {
             await db.batch([
                 { sql: 'DELETE FROM outbox WHERE ref = ?', args: [ref] },

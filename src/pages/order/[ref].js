@@ -200,7 +200,7 @@ export default function OrderPage({ order, steps, timing, paymentDue, payable, c
                                     <h2 className="text-lg font-bold text-midnight-blue">Post your racquet to</h2>
                                     <address className="not-italic mt-3 font-bold leading-relaxed">{postalAddress.map((line) => <span key={line} className="block">{line}</span>)}</address>
                                     <ul className="list-disc list-outside ml-5 mt-4 text-gray-700 space-y-1">
-                                        <li>Put a note with your reference <b>{order.ref}</b> inside the parcel.</li>
+                                        <li><Link href={'/slip/' + order.ref + '?t=' + token} className="font-bold underline text-midnight-blue">Print your booking slip</Link> and put it inside the parcel. No printer? A note with your reference <b>{order.ref}</b> and your name will do.</li>
                                         <li>Pad the head and handle, and use a tracked service.</li>
                                         <li>Sending your own string? Put it in the same parcel.</li>
                                     </ul>
@@ -209,7 +209,7 @@ export default function OrderPage({ order, steps, timing, paymentDue, payable, c
                                 <>
                                     <h2 className="text-lg font-bold text-midnight-blue">Drop your racquet off</h2>
                                     <p className="mt-3">{dropoffInfo}</p>
-                                    <p className="mt-2 text-gray-700">Quote your reference <b>{order.ref}</b> when you hand it over.</p>
+                                    <p className="mt-2 text-gray-700">Bring your <Link href={'/slip/' + order.ref + '?t=' + token} className="font-bold underline text-midnight-blue">booking slip</Link>, or quote your reference <b>{order.ref}</b> when you hand it over.</p>
                                 </>
                             )}
                         </section>

@@ -30,7 +30,10 @@ export default function Outbox({ messages, live }) {
                         <li key={m.id} className="bg-white shadow p-5">
                             <p className="text-sm text-gray-500">{formatDate(m.at)} · to {m.to_addr} · {m.delivery}</p>
                             <p className="font-bold mt-1">{m.subject}</p>
-                            <pre className="whitespace-pre-wrap font-karla mt-3 text-gray-800">{m.body}</pre>
+                            {m.html
+                                ? <iframe title={m.subject} srcDoc={m.html} sandbox="allow-same-origin" className="w-full mt-3 border-0" style={{ height: 480 }}
+                                    onLoad={(e) => { const d = e.target.contentDocument; if (d) e.target.style.height = d.documentElement.scrollHeight + 'px'; }} />
+                                : <pre className="whitespace-pre-wrap font-karla mt-3 text-gray-800">{m.body}</pre>}
                         </li>
                     ))}
                 </ul>

@@ -9,8 +9,8 @@ import { listOrders, nextStatus, COURIERS } from '@/lib/orders';
 import { paymentTiming } from '@/lib/business';
 import { upcomingDays, today } from '@/lib/schedule';
 
-export async function getServerSideProps({ req, res }) {
-    if (!isAdmin(req)) return { redirect: { destination: '/admin/login', permanent: false } };
+export async function getServerSideProps({ req, res, query, resolvedUrl }) {
+    if (!isAdmin(req)) return { redirect: { destination: '/admin/login' + (query.order ? '?next=' + encodeURIComponent(resolvedUrl) : ''), permanent: false } };
     res.setHeader('Cache-Control', 'private, no-store');
     const timing = paymentTiming();
     const gate = timing === 'upfront' ? 'strung' : 'returned';
@@ -29,7 +29,9 @@ export async function getServerSideProps({ req, res }) {
         };
     });
     const week = (await upcomingDays(10)).map((d) => ({ date: d.date, used: d.used, capacity: d.capacity }));
-    return { props: { orders, couriers: COURIERS, timing, week, today: today(), showOutbox: !process.env.RESEND_API_KEY,
+    // Set when a booking slip's QR code was scanned: the board opens on that one order.
+    const focus = query.order ? String(query.order).trim().toUpperCase().slice(0, 12) : '';
+    return { props: { orders, couriers: COURIERS, timing, week, today: today(), showOutbox: !process.env.RESEND_API_KEY, focus,
             calendarPath: process.env.CALENDAR_KEY ? '/api/calendar.ics?key=' + encodeURIComponent(process.env.CALENDAR_KEY) : '' } };
 }
 
@@ -107,6 +109,20 @@ function OrderCard({ order, couriers, onAction, busy }) {
     );
 }
 
+function ScannedOrder({ order, focus, couriers, onAction, busy }) {
+    return (
+        <section className="mb-8" aria-label="Scanned order">
+            <div className="flex flex-wrap items-baseline gap-3 mb-3">
+                <h2 className="text-xl font-hiraKakuW8 font-bold text-midnight-blue">Scanned slip</h2>
+                <Link href="/admin" className="text-sm underline ml-auto">Show all orders</Link>
+            </div>
+            {order
+                ? <ul><OrderCard key={order.ref + order.status + order.paid + order.scheduledDate} order={order} couriers={couriers} onAction={onAction} busy={busy} /></ul>
+                : <p className="bg-white shadow p-8 text-gray-600">No order {focus}. It may have been deleted, or the slip belongs to another site.</p>}
+        </section>
+    );
+}
+
 function CalendarLink({ path }) {
     const [copied, setCopied] = useState(false);
     const [url, setUrl] = useState(path);
@@ -131,7 +147,7 @@ function CalendarLink({ path }) {
     );
 }
 
-export default function Admin({ orders, couriers, timing, week, today, showOutbox, calendarPath }) {
+export default function Admin({ orders, couriers, timing, week, today, showOutbox, calendarPath, focus }) {
     const router = useRouter();
     const [view, setView] = useState('open');
     const [busy, setBusy] = useState(false);
@@ -195,6 +211,9 @@ export default function Admin({ orders, couriers, timing, week, today, showOutbo
                     <h1 className="text-3xl font-hiraKakuW8 font-bold text-midnight-blue">Order board</h1>
                     <div className="ml-auto flex gap-4 text-sm">
                         {showOutbox && <Link href="/dev/outbox" className="underline">Email outbox</Link>}
+                        {/* A file download from an API route, so a plain link rather than next/link. */}
+                        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                        <a href="/api/admin/mailing-list.csv" className="underline">Mailing list (CSV)</a>
                         <button type="button" onClick={signOut} className="underline">Sign out</button>
                     </div>
                 </div>
@@ -205,6 +224,9 @@ export default function Admin({ orders, couriers, timing, week, today, showOutbo
                     {' '}Every button emails the customer.
                 </p>
 
+                {focus && <ScannedOrder order={orders.find((o) => o.ref === focus)} focus={focus} couriers={couriers} onAction={onAction} busy={busy} />}
+
+                {!focus && <>
                 <div className="flex gap-2 mb-4">
                     {[['open', 'Open (' + open.length + ')'], ['finished', 'Finished (' + finished.length + ')']].map(([key, label]) => (
                         <button key={key} type="button" onClick={() => setView(key)} aria-pressed={view === key}
@@ -213,7 +235,6 @@ export default function Admin({ orders, couriers, timing, week, today, showOutbo
                 </div>
 
                 {failure && <p className="text-clay-red font-bold mb-4" role="alert">{failure}</p>}
-
                 {confirming && (
                     <div className="bg-white border-l-8 border-clay-red shadow p-5 mb-4" role="alertdialog" aria-label="Confirm cancel">
                         <p>Cancel order <b>{confirming.ref}</b> for {confirming.name}? The customer will be emailed.</p>
@@ -263,6 +284,7 @@ export default function Admin({ orders, couriers, timing, week, today, showOutbo
                     );
                 })}
                 {view !== 'open' && shown.length > 0 && <ul className="space-y-4">{shown.map((o) => <OrderCard key={o.ref + o.status + o.paid} order={o} couriers={couriers} onAction={onAction} busy={busy} />)}</ul>}
+                </>}
             </div>
         </main>
     );

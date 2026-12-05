@@ -17,7 +17,9 @@ export default function AdminLogin() {
             body: JSON.stringify({ password }),
         });
         if (res.ok) {
-            router.push('/admin');
+            // Back to the scanned order, if the sign-in came from a booking slip.
+            const next = typeof router.query.next === 'string' && /^\/admin(\?|$)/.test(router.query.next) ? router.query.next : '/admin';
+            router.push(next);
             return;
         }
         const data = await res.json().catch(() => ({}));

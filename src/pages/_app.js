@@ -15,7 +15,7 @@ export default function MyApp({ Component, pageProps }) {
             </Head>
             <Component {...pageProps} />
             {process.env.NEXT_PUBLIC_DEMO === '1' && (
-                <div className="fixed bottom-0 inset-x-0 z-50 bg-clay-red text-white text-center text-sm font-karla px-4 py-2 shadow-lg">
+                <div className="print:hidden fixed bottom-0 inset-x-0 z-50 bg-clay-red text-white text-center text-sm font-karla px-4 py-2 shadow-lg">
                     Preview only. StringBox is not open yet and card payments are in test mode, so no real money is taken.
                 </div>
             )}

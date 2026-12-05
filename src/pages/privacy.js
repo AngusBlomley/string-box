@@ -5,7 +5,7 @@ import { cardEnabled } from '@/lib/stripe';
 
 export async function getServerSideProps() {
     const b = business();
-    return { props: { name: b.name, trader: b.traderName, email: b.ownerEmail, address: b.postalAddress, card: cardEnabled() } };
+    return { props: { name: b.name, trader: b.traderName, email: b.contactEmail, address: b.postalAddress, card: cardEnabled() } };
 }
 
 export default function Privacy({ name, trader, email, address, card }) {
@@ -31,8 +31,9 @@ export default function Privacy({ name, trader, email, address, card }) {
                 <li><b>To answer your questions</b>, which is in our legitimate interest and yours.</li>
                 <li><b>To keep the records the law requires</b>, such as records of sales for tax.</li>
                 <li><b>To keep the site secure</b> and stop spam, which is in our legitimate interest.</li>
+                <li><b>To send restring reminders and occasional offers</b>, only if you tick the box for them when you book. Our legal basis is your consent.</li>
             </ul>
-            <p>We do not use your details for marketing, and we do not sell or share them for anyone else's marketing.</p>
+            <p>If you tick that box, we email you when your strings are likely to be due and, now and then, with an offer. Every one of these emails has an unsubscribe link, and you can also unsubscribe by replying to any email or writing to {mail}. Unsubscribing does not affect emails about an order you book. We never sell or share your details for anyone else's marketing.</p>
 
             <h2>Who else handles it</h2>
             <ul>
@@ -43,7 +44,7 @@ export default function Privacy({ name, trader, email, address, card }) {
             <p>Some of these providers are based in, or use servers in, the United States. Where information leaves the UK, it is protected by the safeguards UK law requires, such as the UK International Data Transfer Addendum or the UK–US data bridge.</p>
 
             <h2>How long we keep it</h2>
-            <p>We keep order records for six years after the end of the tax year they belong to, because the law requires it, and then delete them. Messages sent through the contact form are deleted within 12 months of the conversation ending.</p>
+            <p>We keep order records for six years after the end of the tax year they belong to, because the law requires it, and then delete them. Messages sent through the contact form are deleted within 12 months of the conversation ending. If you agreed to reminders and offers, we use your details for them until you unsubscribe; after that we keep only your email address on a do-not-email list, so we never email you by mistake.</p>
 
             <h2>Cookies</h2>
             <p>This website does not use tracking or advertising cookies, so we do not ask you to accept any. The only cookie it sets keeps the owner signed in to the order system. Stripe's checkout page may set its own cookies to process payments and prevent fraud.</p>

@@ -14,7 +14,7 @@ export async function getServerSideProps() {
 const EMPTY = {
     racquets: '1', racquetModel: '', stringType: STRINGS[0].id, tension: '52', pattern: 'standard', notes: '',
     method: 'post', addressLine1: '', addressLine2: '', city: '', postcode: '',
-    name: '', email: '', phone: '', website: '', promoCode: '', dropoffDate: '', agree: false,
+    name: '', email: '', phone: '', website: '', promoCode: '', dropoffDate: '', agree: false, marketing: false,
 };
 
 export default function Stringing({ timing, card, bank }) {
@@ -268,6 +268,10 @@ export default function Stringing({ timing, card, bank }) {
                             <span>I agree to the <a href="/terms" target="_blank" rel="noopener" className="underline">terms of service</a>, and I ask you to restring my racquet as soon as it arrives. I understand that once it is strung I can no longer cancel.</span>
                         </label>
                         {errors.agree && <p className="text-sm text-clay-red mt-1" role="alert">{errors.agree}</p>}
+                        <label htmlFor="marketing" className="flex gap-3 items-start text-sm cursor-pointer mt-3">
+                            <input id="marketing" name="marketing" type="checkbox" checked={form.marketing} onChange={(e) => setForm({ ...form, marketing: e.target.checked })} className="mt-1 h-4 w-4 shrink-0" />
+                            <span>Email me a reminder when my strings are due, and the occasional offer. You can unsubscribe at any time. (Optional)</span>
+                        </label>
                         <p className="text-sm text-gray-600 mt-2">Our <a href="/privacy" target="_blank" rel="noopener" className="underline">privacy notice</a> explains how we use your details.</p>
                     </div>
                     <button type="submit" disabled={sending} className={buttonClass + ' w-full'}>{sending ? 'Booking…' : (card && timing === 'upfront' ? 'Book and continue to payment' : 'Book my restring')}</button>

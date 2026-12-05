@@ -9,7 +9,7 @@ export async function getServerSideProps() {
     const b = business();
     return {
         props: {
-            name: b.name, trader: b.traderName, email: b.ownerEmail, address: b.postalAddress,
+            name: b.name, trader: b.traderName, email: b.contactEmail, address: b.postalAddress,
             timing: paymentTiming(), how: payWords(cardEnabled(), bankEnabled()), card: cardEnabled(),
         },
     };

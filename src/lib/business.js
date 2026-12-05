@@ -4,7 +4,11 @@ export function business() {
     const env = process.env;
     return {
         name: env.BUSINESS_NAME || 'StringBox',
-        ownerEmail: env.OWNER_EMAIL || 'owner@example.com',
+        // Where new-booking alerts and contact-form messages go. Never shown to customers.
+        // Comma-separated, so more than one person can get them (e.g. the owner and a helper).
+        ownerEmails: (env.OWNER_EMAIL || 'owner@example.com').split(',').map((s) => s.trim()).filter(Boolean),
+        // The address customers see: on /terms and /privacy, and as reply-to on their emails.
+        contactEmail: env.CONTACT_EMAIL || (env.OWNER_EMAIL || 'owner@example.com').split(',')[0].trim(),
         fromEmail: env.FROM_EMAIL || 'StringBox <orders@example.com>',
         // The legal name behind the business, shown in the terms (required for UK distance selling).
         traderName: env.TRADER_NAME || '',
