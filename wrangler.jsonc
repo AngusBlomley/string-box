@@ -1,0 +1,22 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// custom-worker.js wraps the OpenNext worker to add the daily reminders cron.
+	"main": "custom-worker.js",
+	"name": "stringbox",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"services": [
+		{
+			// Self-reference service binding; the service name must match the worker name.
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "stringbox"
+		}
+	],
+	// Restring reminders, daily at 09:00 UTC (see custom-worker.js).
+	"triggers": { "crons": ["0 9 * * *"] },
+	"observability": { "enabled": true }
+}

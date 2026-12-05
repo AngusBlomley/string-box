@@ -25,8 +25,10 @@ export default async function handler(req, res) {
 
     let event;
     try {
-        event = stripe.webhooks.constructEvent(await rawBody(req), req.headers['stripe-signature'], secret);
+        // The async check uses Web Crypto, which works on Cloudflare Workers as well as Node.
+        event = await stripe.webhooks.constructEventAsync(await rawBody(req), req.headers['stripe-signature'], secret);
     } catch (err) {
+        console.error('Stripe webhook rejected:', err && err.message);
         return res.status(400).json({ error: 'Invalid signature.' });
     }
 
