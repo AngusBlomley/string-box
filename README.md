@@ -4,7 +4,7 @@ Racquet restringing by post or drop-off. Customers book online, pay by bank tran
 
 ## Run it locally
 
-Needs Node 22.5 or newer (it uses Node's built-in SQLite).
+Needs Node 18.17 or newer (Next.js 14). Orders are stored through libSQL.
 
 ```bash
 npm install

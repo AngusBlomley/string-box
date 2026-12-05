@@ -11,25 +11,25 @@ const ICONS = {
     back: <g className="flow-drive"><rect x="1" y="6" width="13" height="10" /><path d="M14 9h4l3 3v4h-7z" /><circle className="flow-wheel" cx="6" cy="18" r="2" /><circle className="flow-wheel" cx="17" cy="18" r="2" /></g>,
 };
 
-function steps(timing, card) {
+function steps(timing, card, bank) {
     const book = { icon: 'book', title: 'Book online', text: 'Choose your string and tension. It takes two minutes.' };
     const send = { icon: 'send', title: 'Post it or drop it off', text: 'Box your racquet with your order reference inside.' };
     const string = { icon: 'string', title: 'We string it by hand', text: 'Strung to your tension. We email you when it is ready.' };
     const back = { icon: 'back', title: 'Back to you', text: 'Posted with a tracking number, or ready to collect.' };
     if (timing === 'when-ready') {
         const pay = card
-            ? { icon: 'pay', title: 'Pay online', text: 'By card on our secure checkout, or by bank transfer, once it is strung.' }
+            ? { icon: 'pay', title: 'Pay online', text: 'By card on our secure checkout' + (bank ? ', or by bank transfer,' : '') + ' once it is strung.' }
             : { icon: 'pay', title: 'Pay by bank transfer', text: 'We send the account details once your racquet is strung.' };
         return [book, send, string, pay, back];
     }
     const pay = card
-        ? { icon: 'pay', title: 'Pay online', text: 'By card on our secure checkout, or by bank transfer if you prefer.' }
+        ? { icon: 'pay', title: 'Pay online', text: 'By card on our secure checkout' + (bank ? ', or by bank transfer if you prefer.' : '. It takes a minute.') }
         : { icon: 'pay', title: 'Pay by bank transfer', text: 'We send the account details as soon as you book.' };
     return [book, pay, send, string, back];
 }
 
-export default function Service({ timing, card }) {
-    const list = steps(timing, card);
+export default function Service({ timing, card, bank }) {
+    const list = steps(timing, card, bank);
     const flowRef = useRef(null);
     // 'static': no animation (no JavaScript yet, or reduced motion). 'waiting': hidden until scrolled to. 'playing': revealed.
     const [phase, setPhase] = useState('static');

@@ -10,16 +10,16 @@ import About from "../components/index/about";
 import Pricing from "../components/index/pricing";
 import BookCta from "../components/index/bookCta";
 import { STRINGS, formatPence } from "@/lib/pricing";
-import { paymentTiming } from "@/lib/business";
+import { bankEnabled, paymentTiming } from "@/lib/business";
 import { cardEnabled } from "@/lib/stripe";
 
 export async function getStaticProps() {
-  return { props: { timing: paymentTiming(), card: cardEnabled() } };
+  return { props: { timing: paymentTiming(), card: cardEnabled(), bank: bankEnabled() } };
 }
 
 const FROM_PRICE = formatPence(Math.min(...STRINGS.filter((s) => s.id !== "own").map((s) => s.pricePence))).replace(".00", "");
 
-export default function Index({ timing, card }) {
+export default function Index({ timing, card, bank }) {
 
   return (
     <main className="font-karla">
@@ -54,8 +54,8 @@ export default function Index({ timing, card }) {
         </section>
       </div>
 
-      <Service timing={timing} card={card} />
-      <Pricing card={card} />
+      <Service timing={timing} card={card} bank={bank} />
+      <Pricing card={card} bank={bank} />
       <About />
       <BookCta title="You box it. We string it." text="Book in two minutes. No account needed." />
       <StringTypes id="string-types" />

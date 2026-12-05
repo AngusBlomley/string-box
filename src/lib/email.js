@@ -56,12 +56,18 @@ function summary(order) {
 }
 
 function payBlock(order, b, link) {
-    return 'Amount due: ' + formatPence(order.total_pence) + '\n\n' +
-        (cardEnabled() ? 'Pay by card: ' + link + '\n\n' + 'Or pay by bank transfer:\n' : 'Pay by bank transfer:\n') +
-        'Account name: ' + b.bank.accountName + '\n' +
-        'Sort code: ' + b.bank.sortCode + '\n' +
-        'Account number: ' + b.bank.accountNumber + '\n' +
-        'Payment reference: ' + order.ref;
+    const card = cardEnabled();
+    const lines = ['Amount due: ' + formatPence(order.total_pence)];
+    if (card) lines.push('Pay securely by card: ' + link);
+    if (b.bank) {
+        lines.push((card ? 'Or pay by bank transfer:\n' : 'Pay by bank transfer:\n') +
+            'Account name: ' + b.bank.accountName + '\n' +
+            'Sort code: ' + b.bank.sortCode + '\n' +
+            'Account number: ' + b.bank.accountNumber + '\n' +
+            'Payment reference: ' + order.ref);
+    }
+    if (!card && !b.bank) lines.push('Pay in person when you hand over or collect your racquet.');
+    return lines.join('\n\n');
 }
 
 function customerEmail(order, base, kind) {

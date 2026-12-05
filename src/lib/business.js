@@ -6,13 +6,14 @@ export function business() {
         name: env.BUSINESS_NAME || 'StringBox',
         ownerEmail: env.OWNER_EMAIL || 'owner@example.com',
         fromEmail: env.FROM_EMAIL || 'StringBox <orders@example.com>',
+        // The legal name behind the business, shown in the terms (required for UK distance selling).
+        traderName: env.TRADER_NAME || '',
         postalAddress: (env.POSTAL_ADDRESS || 'StringBox|Address line 1|Town|POSTCODE').split('|'),
         dropoffInfo: env.DROPOFF_INFO || 'Drop-off address and opening hours to be confirmed.',
-        bank: {
-            accountName: env.BANK_ACCOUNT_NAME || 'StringBox',
-            sortCode: env.BANK_SORT_CODE || '00-00-00',
-            accountNumber: env.BANK_ACCOUNT_NUMBER || '00000000',
-        },
+        // Null unless all three details are set: bank transfer is then simply not offered.
+        bank: env.BANK_ACCOUNT_NAME && env.BANK_SORT_CODE && env.BANK_ACCOUNT_NUMBER
+            ? { accountName: env.BANK_ACCOUNT_NAME, sortCode: env.BANK_SORT_CODE, accountNumber: env.BANK_ACCOUNT_NUMBER }
+            : null,
     };
 }
 
@@ -20,6 +21,19 @@ export function business() {
 // 'when-ready': the customer pays once the racquet is strung, before it goes back.
 export function paymentTiming() {
     return process.env.PAYMENT_TIMING === 'when-ready' ? 'when-ready' : 'upfront';
+}
+
+export function bankEnabled() {
+    return Boolean(business().bank);
+}
+
+// How a customer can pay online, as words for the site and emails: 'by card or bank transfer', 'by card', ...
+// Drop-off customers can always pay in cash as well.
+export function payWords(card, bank) {
+    if (card && bank) return 'by card or bank transfer';
+    if (card) return 'by card';
+    if (bank) return 'by bank transfer';
+    return 'in person';
 }
 
 export function siteUrl(req) {

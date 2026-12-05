@@ -51,6 +51,7 @@ export async function getServerSideProps({ params, query, req, res }) {
             justPaid: Boolean(query.paid) && Boolean(order.paid_at),
             cancelledPayment: Boolean(query.cancelled) && !order.paid_at,
             bank: paymentDue ? b.bank : null,
+            payable: paymentDue && (cardEnabled() || Boolean(b.bank)),
             postalAddress: b.postalAddress,
             dropoffInfo: b.dropoffInfo,
             order: {
@@ -119,7 +120,7 @@ function PayByCard({ order, token }) {
     );
 }
 
-export default function OrderPage({ order, steps, timing, paymentDue, card, token, justPaid, cancelledPayment, bank, postalAddress, dropoffInfo }) {
+export default function OrderPage({ order, steps, timing, paymentDue, payable, card, token, justPaid, cancelledPayment, bank, postalAddress, dropoffInfo }) {
     const trackingPage = TRACKING_PAGES[order.courier];
     return (
         <main className="font-karla">
@@ -167,26 +168,28 @@ export default function OrderPage({ order, steps, timing, paymentDue, card, toke
                         </section>
                     )}
 
-                    {paymentDue && bank && (
+                    {payable && (
                         <section className="bg-white shadow-lg p-8 max-sm:p-5 border-l-8 border-clay-red">
                             {card && (
-                                <div className="mb-8 pb-8 border-b border-gray-200">
+                                <div className={bank ? 'mb-8 pb-8 border-b border-gray-200' : ''}>
                                     <h2 className="text-lg font-bold text-midnight-blue">Pay {formatPence(order.totalPence)} now</h2>
                                     {cancelledPayment && <p className="mt-2 text-clay-red font-bold" role="status">The card payment was not completed. You have not been charged.</p>}
                                     <PayByCard order={order} token={token} />
                                 </div>
                             )}
-                            <h2 className="text-lg font-bold text-midnight-blue">{card ? 'Or pay by bank transfer' : 'Pay ' + formatPence(order.totalPence) + ' by bank transfer'}</h2>
-                            <dl className="grid grid-cols-2 gap-x-6 gap-y-2 mt-4 max-w-md">
-                                <dt className="text-gray-600">Account name</dt><dd className="font-bold">{bank.accountName}</dd>
-                                <dt className="text-gray-600">Sort code</dt><dd className="font-bold">{bank.sortCode}</dd>
-                                <dt className="text-gray-600">Account number</dt><dd className="font-bold">{bank.accountNumber}</dd>
-                                <dt className="text-gray-600">Payment reference</dt><dd className="font-bold">{order.ref}</dd>
-                            </dl>
-                            <p className="text-sm text-gray-600 mt-4">
-                                Use your order reference so we can match the payment. This page shows Paid once we have seen it, usually the same day.
-                                {order.method === 'dropoff' && ' You can also pay in cash in person.'}
-                            </p>
+                            {bank && (
+                                <>
+                                    <h2 className="text-lg font-bold text-midnight-blue">{card ? 'Or pay by bank transfer' : 'Pay ' + formatPence(order.totalPence) + ' by bank transfer'}</h2>
+                                    <dl className="grid grid-cols-2 gap-x-6 gap-y-2 mt-4 max-w-md">
+                                        <dt className="text-gray-600">Account name</dt><dd className="font-bold">{bank.accountName}</dd>
+                                        <dt className="text-gray-600">Sort code</dt><dd className="font-bold">{bank.sortCode}</dd>
+                                        <dt className="text-gray-600">Account number</dt><dd className="font-bold">{bank.accountNumber}</dd>
+                                        <dt className="text-gray-600">Payment reference</dt><dd className="font-bold">{order.ref}</dd>
+                                    </dl>
+                                    <p className="text-sm text-gray-600 mt-4">Use your order reference so we can match the payment. This page shows Paid once we have seen it, usually the same day.</p>
+                                </>
+                            )}
+                            {order.method === 'dropoff' && <p className="text-sm text-gray-600 mt-4">You can also pay in cash in person.</p>}
                         </section>
                     )}
 

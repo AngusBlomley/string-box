@@ -9,7 +9,7 @@ export default async function handler(req, res) {
         res.setHeader('Allow', ['POST']);
         return res.status(405).json({ error: 'Method not allowed' });
     }
-    if (!cardEnabled()) return res.status(503).json({ error: 'Card payment is not available. Please pay by bank transfer.' });
+    if (!cardEnabled()) return res.status(503).json({ error: 'Card payment is not available right now. Please get in touch and we will sort it out.' });
     if (!allow('checkout:' + clientIp(req), 20, 15 * 60 * 1000)) {
         return res.status(429).json({ error: 'Too many attempts. Please wait a few minutes.' });
     }
@@ -23,6 +23,6 @@ export default async function handler(req, res) {
         return res.status(200).json({ url });
     } catch (err) {
         console.error('Stripe checkout failed', err && err.message);
-        return res.status(502).json({ error: 'Could not start the card payment. Please try again, or pay by bank transfer.' });
+        return res.status(502).json({ error: 'Could not start the card payment. Please try again in a moment.' });
     }
 }

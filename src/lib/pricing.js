@@ -1,5 +1,5 @@
 // Prices shown on the booking form and charged by the server.
-// PLACEHOLDERS: every figure here needs confirming with the owner before launch.
+// Confirmed with the owner on 4 December 2026.
 export const STRINGS = [
     { id: 'synthetic', name: 'Synthetic gut', blurb: 'A crisp feel and good value.', label: 'Synthetic gut (solid core)', pricePence: 2500 },
     { id: 'multifilament', name: 'Multifilament', blurb: 'Soft and arm-friendly.', label: 'Multifilament', pricePence: 2800 },
@@ -18,8 +18,8 @@ export const PATTERNS = [
 export const RETURN_POSTAGE_PENCE = 500;
 export const MAX_RACQUETS = 6;
 // Shown on the home page once set, e.g. 'Strung within 2 working days of arrival'.
-// Left empty until the owner confirms a turnaround he can keep to.
-export const TURNAROUND = '';
+// Empty hides it.
+export const TURNAROUND = 'Usually strung within 2 working days of arriving.';
 export const MIN_TENSION = 30;
 export const MAX_TENSION = 70;
 

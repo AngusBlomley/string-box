@@ -54,6 +54,8 @@ export async function createOrder(input) {
     if (!(tension >= MIN_TENSION && tension <= MAX_TENSION)) errors.tension = 'Tension must be between ' + MIN_TENSION + ' and ' + MAX_TENSION + ' lbs.';
     if (!STRINGS.some((s) => s.id === stringType)) errors.stringType = 'Choose a string.';
     if (!PATTERNS.some((p) => p.id === pattern)) errors.pattern = 'Choose a pattern.';
+    // Consent to the terms and to work starting inside the 14-day cancellation period.
+    if (input.agree !== true && input.agree !== 'true' && input.agree !== 'on') errors.agree = 'Please tick to agree to the terms before booking.';
     if (method === 'post') {
         if (!address.line1) errors.addressLine1 = 'Enter the address to send your racquet back to.';
         if (!address.city) errors.city = 'Enter your town or city.';

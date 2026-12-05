@@ -1,13 +1,17 @@
 import Link from 'next/link';
 import { STRINGS, RETURN_POSTAGE_PENCE, TURNAROUND, formatPence, multiRacquetOffer } from '@/lib/pricing';
 
-export default function Pricing({ card }) {
+export default function Pricing({ card, bank }) {
     const facts = [
         { title: 'Post or drop off', text: 'Send your racquet from anywhere in the UK, or bring it in. Tracked return postage is ' + formatPence(RETURN_POSTAGE_PENCE) + ' per order.' },
         card
-            ? { title: 'Pay online', text: 'Pay securely by card when you book, or by bank transfer if you prefer. Your order page shows the moment we have it.' }
-            : { title: 'Pay by bank transfer', text: 'Book first, then pay from your banking app using the details we send you. Your order page shows the moment we have it.' },
-        { title: 'Tracked at every step', text: TURNAROUND || 'We email you when your racquet arrives, when it is strung and when it is on its way back.' },
+            ? { title: 'Pay online', text: 'Pay securely by card' + (bank ? ', or by bank transfer if you prefer' : '') + '. Drop-off customers can also pay in cash. Your order page shows the moment we have it.' }
+            : bank
+                ? { title: 'Pay by bank transfer', text: 'Book first, then pay from your banking app using the details we send you. Your order page shows the moment we have it.' }
+                : { title: 'Pay in person', text: 'Pay when you hand over or collect your racquet.' },
+        TURNAROUND
+            ? { title: 'Quick turnaround', text: TURNAROUND + ' We email you when it arrives, when it is strung and when it is on its way back.' }
+            : { title: 'Tracked at every step', text: 'We email you when your racquet arrives, when it is strung and when it is on its way back.' },
     ];
     const offer = multiRacquetOffer();
     return (

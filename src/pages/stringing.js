@@ -4,20 +4,21 @@ import Footer from '@/components/globals/footer';
 import Header_global from '@/components/globals/headerGlobal';
 import { Field, inputClass, labelClass, buttonClass, formatDay } from '@/components/order/ui';
 import { STRINGS, PATTERNS, MAX_RACQUETS, MIN_TENSION, MAX_TENSION, quote, formatPence, multiRacquetOffer } from '@/lib/pricing';
-import { paymentTiming } from '@/lib/business';
+import { bankEnabled, paymentTiming, payWords } from '@/lib/business';
 import { cardEnabled } from '@/lib/stripe';
 
 export async function getServerSideProps() {
-    return { props: { timing: paymentTiming(), card: cardEnabled() } };
+    return { props: { timing: paymentTiming(), card: cardEnabled(), bank: bankEnabled() } };
 }
 
 const EMPTY = {
     racquets: '1', racquetModel: '', stringType: STRINGS[0].id, tension: '52', pattern: 'standard', notes: '',
     method: 'post', addressLine1: '', addressLine2: '', city: '', postcode: '',
-    name: '', email: '', phone: '', website: '', promoCode: '', dropoffDate: '',
+    name: '', email: '', phone: '', website: '', promoCode: '', dropoffDate: '', agree: false,
 };
 
-export default function Stringing({ timing, card }) {
+export default function Stringing({ timing, card, bank }) {
+    const how = payWords(card, bank);
     const router = useRouter();
     const [form, setForm] = useState(EMPTY);
     const [errors, setErrors] = useState({});
@@ -124,8 +125,8 @@ export default function Stringing({ timing, card }) {
                         <h1 className="text-3xl font-hiraKakuW8 font-bold text-midnight-blue">Book a restring</h1>
                         <p className="text-gray-600 mt-2">
                             {timing === 'upfront'
-                                ? 'Book here, then pay ' + (card ? 'securely by card or by bank transfer' : 'by bank transfer') + '. We start work once your payment and racquet have both arrived.'
-                                : 'Book here with nothing to pay now. You pay ' + (card ? 'by card or bank transfer' : 'by bank transfer') + ' once your racquet is strung.'}
+                                ? 'Book here, then pay ' + (card ? 'securely ' : '') + how + '. We start work once your payment and racquet have both arrived.'
+                                : 'Book here with nothing to pay now. You pay ' + how + ' once your racquet is strung.'}
                         </p>
                     </div>
 
@@ -254,14 +255,21 @@ export default function Stringing({ timing, card }) {
                         <div className="flex justify-between mt-3 pt-3 border-t border-gray-300 font-bold text-lg"><span>Total</span><span>{formatPence(price.totalPence - discountPence)}</span></div>
                         <p className="text-sm text-gray-600 mt-2">
                             {timing === 'upfront'
-                                ? (card ? 'You pay on the next step, by card or bank transfer.' : 'Pay by bank transfer after booking. We send you the account details straight away.')
-                                : 'Nothing to pay now. Pay ' + (card ? 'by card or bank transfer' : 'by bank transfer') + ' when your racquet is ready.'}
+                                ? (card ? 'You pay on the next step, ' + how + '.' : bank ? 'Pay by bank transfer after booking. We send you the account details straight away.' : 'You pay when you hand over your racquet.')
+                                : 'Nothing to pay now. Pay ' + how + ' when your racquet is ready.'}
                             {form.method === 'post' && ' The cost of posting your racquet to us is not included.'}
                         </p>
                     </div>
 
                     {failure && <p className="text-clay-red font-bold" role="alert">{failure}</p>}
-                    <p className="text-sm text-gray-600">By booking you agree to our <a href="/terms" target="_blank" rel="noopener" className="underline">terms of service</a>. Our <a href="/privacy" target="_blank" rel="noopener" className="underline">privacy notice</a> explains how we use your details.</p>
+                    <div>
+                        <label htmlFor="agree" className="flex gap-3 items-start text-sm cursor-pointer">
+                            <input id="agree" name="agree" type="checkbox" checked={form.agree} onChange={(e) => setForm({ ...form, agree: e.target.checked })} className="mt-1 h-4 w-4 shrink-0" />
+                            <span>I agree to the <a href="/terms" target="_blank" rel="noopener" className="underline">terms of service</a>, and I ask you to restring my racquet as soon as it arrives. I understand that once it is strung I can no longer cancel.</span>
+                        </label>
+                        {errors.agree && <p className="text-sm text-clay-red mt-1" role="alert">{errors.agree}</p>}
+                        <p className="text-sm text-gray-600 mt-2">Our <a href="/privacy" target="_blank" rel="noopener" className="underline">privacy notice</a> explains how we use your details.</p>
+                    </div>
                     <button type="submit" disabled={sending} className={buttonClass + ' w-full'}>{sending ? 'Booking…' : (card && timing === 'upfront' ? 'Book and continue to payment' : 'Book my restring')}</button>
                 </form>
             </div>

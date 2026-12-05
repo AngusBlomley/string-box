@@ -111,7 +111,7 @@ const timing = env.PAYMENT_TIMING === 'when-ready' ? 'when-ready' : 'upfront';
 const customer = {
     name: 'Loop Test', email: EMAIL, phone: '07000 000000', method: 'post', racquets: 1, tension: 55,
     stringType: 'polyester', pattern: 'standard', racquetModel: 'Test Frame 100',
-    addressLine1: '1 Test Lane', city: 'Testford', postcode: 'TE5 7ST', notes: 'Automated order-loop test',
+    addressLine1: '1 Test Lane', city: 'Testford', postcode: 'TE5 7ST', notes: 'Automated order-loop test', agree: true,
 };
 
 async function main() {
@@ -133,6 +133,8 @@ async function main() {
     head('2. Booking form rejects bad input');
     const bad = await post('/api/orders', { name: '', email: 'not-an-email', method: 'post', racquets: 0, tension: 99, stringType: 'nope' });
     check('Empty and invalid fields refused', bad.status === 400 && bad.json && Object.keys(bad.json.fields || {}).length >= 5, Object.keys((bad.json && bad.json.fields) || {}).join(', '));
+    const noAgree = await post('/api/orders', { ...customer, agree: false });
+    check('Booking without agreeing to the terms refused', noAgree.status === 400 && noAgree.json && noAgree.json.fields && Boolean(noAgree.json.fields.agree), String(noAgree.status));
     const badPromo = await post('/api/promo', { code: 'NOT-A-CODE', stringType: 'polyester', racquets: 1, method: 'post' });
     check('Unknown promo code refused', badPromo.status === 404, String(badPromo.status));
     const firstPromo = String(env.PROMO_CODES || '').split(',').map((s) => s.trim()).find((s) => s && !/:\d{4}-\d{2}-\d{2}$/.test(s));
