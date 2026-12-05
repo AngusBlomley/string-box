@@ -18,5 +18,11 @@
 	],
 	// Restring reminders, daily at 09:00 UTC (see custom-worker.js).
 	"triggers": { "crons": ["0 9 * * *"] },
-	"observability": { "enabled": true }
+	"observability": { "enabled": true },
+	"workers_dev": false,
+	"routes": [
+		{ "pattern": "test.stringbox.co.uk", "custom_domain": true },
+		{ "pattern": "stringbox.co.uk", "custom_domain": true },
+		{ "pattern": "www.stringbox.co.uk", "custom_domain": true }
+	]
 }

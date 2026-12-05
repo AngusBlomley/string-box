@@ -4,7 +4,15 @@
 import handler from "./.open-next/worker.js";
 
 export default {
-	fetch: handler.fetch,
+	async fetch(request, env, ctx) {
+		// www.stringbox.co.uk -> stringbox.co.uk, permanently.
+		const url = new URL(request.url);
+		if (url.hostname.startsWith("www.")) {
+			url.hostname = url.hostname.slice(4);
+			return Response.redirect(url.toString(), 308);
+		}
+		return handler.fetch(request, env, ctx);
+	},
 	async scheduled(controller, env, ctx) {
 		const base = (env.SITE_URL || "https://stringbox.co.uk").replace(/\/$/, "");
 		const request = new Request(base + "/api/cron/reminders", {

@@ -49,8 +49,8 @@ All business logic is in `src/lib/`. Pages and API routes under `src/pages/` are
 
 The site runs on **Cloudflare Workers (free plan)** through the OpenNext adapter (`@opennextjs/cloudflare`, which needs Next.js 15.5+). Hosting must stay free: never move it to a paid plan. Vercel's Hobby plan was dropped because it does not allow commercial use.
 
-- `wrangler.jsonc` configures the worker (`stringbox`). Its `main` is `custom-worker.js`, which wraps OpenNext's `.open-next/worker.js` and adds the daily cron trigger (09:00 UTC) that POSTs to `/api/cron/reminders` with `Bearer CRON_SECRET`.
-- `open-next.config.ts` has no incremental cache (no ISR is used, and R2 would need billing details). Images are served unoptimised (`images.unoptimized`).
+- `wrangler.jsonc` configures the worker (`stringbox`) and its custom domains: `stringbox.co.uk`, `www.stringbox.co.uk` (redirected to the apex in `custom-worker.js`) and `test.stringbox.co.uk`. Its `main` is `custom-worker.js`, which wraps OpenNext's `.open-next/worker.js` and adds the daily cron trigger (09:00 UTC) that POSTs to `/api/cron/reminders` with `Bearer CRON_SECRET`.
+- `open-next.config.ts` uses the read-only static-assets incremental cache, so the pre-rendered home page is served from assets (no ISR is used, and R2 would need billing details). Images are served unoptimised (`images.unoptimized`).
 - Free-plan limits to keep in mind: 3 MiB gzipped worker (currently about 1.1 MiB) and 10 ms CPU per request.
 - Secrets live in the worker (`wrangler secret bulk`), copied from the gitignored `.env.preview.local`. `PAYMENT_TIMING`, `NEXT_PUBLIC_MULTI_RACQUET_DISCOUNT` and whether `STRIPE_SECRET_KEY` is set are baked into the home page at build time, so pass them in the shell env when building.
 - Build and deploy: `npm run cf:deploy` (needs `wrangler login`). Preview locally in Cloudflare's runtime: `npm run cf:preview`, with settings in `.dev.vars`.
