@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /order/
+Disallow: /slip/
+Disallow: /dev/
+Disallow: /unsubscribe
+
+Sitemap: https://stringbox.co.uk/sitemap.xml

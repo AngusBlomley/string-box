@@ -8,6 +8,7 @@ import { isAdmin } from '@/lib/adminAuth';
 import { listOrders, nextStatus, COURIERS } from '@/lib/orders';
 import { paymentTiming } from '@/lib/business';
 import { upcomingDays, today } from '@/lib/schedule';
+import { heardFromLabel } from '@/lib/heardFrom';
 
 export async function getServerSideProps({ req, res, query, resolvedUrl }) {
     if (!isAdmin(req)) return { redirect: { destination: '/admin/login' + (query.order ? '?next=' + encodeURIComponent(resolvedUrl) : ''), permanent: false } };
@@ -22,7 +23,7 @@ export async function getServerSideProps({ req, res, query, resolvedUrl }) {
             name: o.name, email: o.email, phone: o.phone || '', method: o.method,
             address: [o.address_line1, o.address_line2, o.city, o.postcode].filter(Boolean),
             racquets: o.racquets, racquetModel: o.racquet_model || '', stringLabel: string ? string.label : o.string_type,
-            tension: o.tension, pattern: o.pattern, notes: o.notes || '', totalPence: o.total_pence, promoCode: o.promo_code || '', scheduledDate: o.scheduled_date || '', paidVia: o.paid_via || '',
+            tension: o.tension, pattern: o.pattern, notes: o.notes || '', totalPence: o.total_pence, promoCode: o.promo_code || '', scheduledDate: o.scheduled_date || '', paidVia: o.paid_via || '', heardFrom: heardFromLabel(o.heard_from),
             courier: o.courier || '', trackingNumber: o.tracking_number || '',
             next: o.status === 'cancelled' ? null : next,
             blocked: Boolean(next) && next === gate && !o.paid_at,
@@ -63,6 +64,7 @@ function OrderCard({ order, couriers, onAction, busy }) {
                 {order.method === 'post' ? 'Post back to: ' + order.address.join(', ') : 'Drop-off and collect'}
             </p>
             {order.notes && <p className="bg-off-white border-l-4 border-clay-red px-3 py-2">{order.notes}</p>}
+            {order.heardFrom && <p className="text-sm text-gray-600">Heard about us: {order.heardFrom}</p>}
             {order.trackingNumber && <p className="text-sm text-gray-600">Sent with {order.courier}, tracking {order.trackingNumber}</p>}
 
             {!done && (

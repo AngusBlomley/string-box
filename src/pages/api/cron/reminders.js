@@ -3,7 +3,7 @@ import { isAdmin } from '@/lib/adminAuth';
 import { siteUrl } from '@/lib/business';
 import { sendDueReminders } from '@/lib/marketing';
 
-// Sends due restring reminders. Vercel Cron calls it daily (vercel.json) with
+// Sends due restring reminders. The worker's daily cron trigger (custom-worker.js) calls it with
 // "Authorization: Bearer <CRON_SECRET>". A signed-in admin can also run it, and
 // can pass ?ref= to limit it to one order.
 function cronAllowed(req) {

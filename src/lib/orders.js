@@ -4,6 +4,7 @@ import { paymentTiming } from './business';
 import { applyPromo, normaliseCode } from './promos';
 import { dayHasRoom, earliestDay, isDate, today } from './schedule';
 import { STRINGS, PATTERNS, STATUSES, MAX_RACQUETS, MIN_TENSION, MAX_TENSION, quote } from './pricing';
+import { HEARD_FROM } from './heardFrom';
 
 const REF_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 export const COURIERS = ['Royal Mail', 'Evri', 'DPD', 'Parcelforce', 'Other'];
@@ -42,6 +43,8 @@ export async function createOrder(input) {
     const pattern = clean(input.pattern, 30) || 'standard';
     // Optional and separate from the terms: restring reminders and the occasional offer.
     const marketing = input.marketing === true || input.marketing === 'true' || input.marketing === 'on';
+    // Optional: how they found us. Anything not on the list is dropped.
+    const heardFrom = HEARD_FROM.some((h) => h.id === input.heardFrom) ? input.heardFrom : null;
     const address = {
         line1: clean(input.addressLine1, 120),
         line2: clean(input.addressLine2, 120),
@@ -86,15 +89,15 @@ export async function createOrder(input) {
     await db.prepare(
         'INSERT INTO orders (ref, token, status, created_at, updated_at, name, email, phone, method,' +
         ' address_line1, address_line2, city, postcode, racquets, racquet_model, string_type, tension,' +
-        ' pattern, notes, string_pence, postage_pence, total_pence, promo_code, discount_pence, scheduled_date, multi_discount_pence, marketing_opt_in)' +
-        ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        ' pattern, notes, string_pence, postage_pence, total_pence, promo_code, discount_pence, scheduled_date, multi_discount_pence, marketing_opt_in, heard_from)' +
+        ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     ).run(
         ref, token, 'booked', now, now, name, email, phone, method,
         method === 'post' ? address.line1 : '', method === 'post' ? address.line2 : '',
         method === 'post' ? address.city : '', method === 'post' ? address.postcode : '',
         racquets, clean(input.racquetModel, 120), stringType, tension,
         pattern, clean(input.notes, 1000), price.stringPence, price.postagePence, price.totalPence - discountPence,
-        promo ? promo.code : null, discountPence, dropoffDate || null, price.multiDiscountPence, marketing ? 1 : 0
+        promo ? promo.code : null, discountPence, dropoffDate || null, price.multiDiscountPence, marketing ? 1 : 0, heardFrom
     );
     await db.prepare('INSERT INTO events (ref, status, at) VALUES (?, ?, ?)').run(ref, 'booked', now);
     // Ticking the box again undoes an earlier unsubscribe.

@@ -10,19 +10,68 @@ import About from "../components/index/about";
 import Pricing from "../components/index/pricing";
 import BookCta from "../components/index/bookCta";
 import { STRINGS, formatPence } from "@/lib/pricing";
-import { bankEnabled, paymentTiming } from "@/lib/business";
+import { bankEnabled, paymentTiming, business } from "@/lib/business";
+import Seo from "@/components/globals/seo";
+import { SITE_URL } from "@/lib/site";
 import { cardEnabled } from "@/lib/stripe";
 
 export async function getStaticProps() {
-  return { props: { timing: paymentTiming(), card: cardEnabled(), bank: bankEnabled() } };
+  return { props: { timing: paymentTiming(), card: cardEnabled(), bank: bankEnabled(), jsonLd: businessJsonLd() } };
+}
+
+// schema.org details for Google: what the business is, where to drop off and when it is open.
+function businessJsonLd() {
+  const parts = business().postalAddress;
+  const prices = STRINGS.map((s) => s.pricePence);
+  const address = parts.length >= 4 ? {
+    "@type": "PostalAddress",
+    streetAddress: parts[1],
+    addressLocality: parts[2],
+    ...(parts.length >= 5 ? { addressRegion: parts[3] } : {}),
+    postalCode: parts[parts.length - 1],
+    addressCountry: "GB",
+  } : undefined;
+  return {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "@id": SITE_URL + "/#business",
+    name: "StringBox",
+    description: "Hand-strung tennis racquet restringing. Post your racquet from anywhere in the UK or drop it off in Donaghadee, County Down.",
+    url: SITE_URL,
+    logo: SITE_URL + "/icon-512.png",
+    image: SITE_URL + "/images/og.png",
+    priceRange: formatPence(Math.min(...prices)).replace(".00", "") + " to " + formatPence(Math.max(...prices)).replace(".00", ""),
+    currenciesAccepted: "GBP",
+    paymentAccepted: "Credit card, debit card, cash",
+    ...(address ? { address } : {}),
+    areaServed: { "@type": "Country", name: "United Kingdom" },
+    openingHoursSpecification: [{
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      opens: "10:00",
+      closes: "21:00",
+    }],
+    makesOffer: STRINGS.filter((s) => s.id !== "own").map((s) => ({
+      "@type": "Offer",
+      name: "Racquet restring, " + s.name.toLowerCase(),
+      price: (s.pricePence / 100).toFixed(2),
+      priceCurrency: "GBP",
+    })),
+  };
 }
 
 const FROM_PRICE = formatPence(Math.min(...STRINGS.filter((s) => s.id !== "own").map((s) => s.pricePence))).replace(".00", "");
 
-export default function Index({ timing, card, bank }) {
+export default function Index({ timing, card, bank, jsonLd }) {
 
   return (
     <main className="font-karla">
+      <Seo
+        title="Tennis Racquet Restringing by Post or Drop-off | StringBox, County Down"
+        description="Tennis racquets hand strung by a stringer with 40 years of experience, from £25 with string included. Post from anywhere in the UK or drop off in Donaghadee."
+        path="/"
+        jsonLd={jsonLd}
+      />
       <div className="px-40 max-lg:px-5">
         <video
           src="videos/video.mp4"
@@ -37,9 +86,10 @@ export default function Index({ timing, card, bank }) {
         <Header />
 
         <section className="h-screen flex flex-col align-center justify-center">
+          <h1 className="text-white/90 font-bold uppercase tracking-widest text-sm mb-4 w-full mx-auto">Tennis racquet restringing · County Down and by post across the UK</h1>
           <div className="leading-snug font-hiraKakuW8 font-bold text-white text-4xl w-full mx-auto max-lg:text-4xl">
-            <h1>You Box It.</h1>
-            <h2>We String It.</h2>
+            <p>You Box It.</p>
+            <p>We String It.</p>
           </div>
 
           <div className=" font-karla text-white mt-10 w-full mx-auto">

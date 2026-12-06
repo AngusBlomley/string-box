@@ -11,7 +11,7 @@ export async function getServerSideProps() {
 export default function Privacy({ name, trader, email, address, card }) {
     const mail = <a href={'mailto:' + email}>{email}</a>;
     return (
-        <LegalPage title="Privacy notice" updated="5 December 2026">
+        <LegalPage title="Privacy notice" updated="6 December 2026" path="/privacy" description="How StringBox uses the personal details you give when you book a restring or contact us, how long we keep them and your rights.">
             <p>{name} restrings racquets that are sent by post or dropped off in person. This notice explains what personal information we collect when you use this website, why we need it and what we do with it.</p>
 
             <h2>Who is responsible for your information</h2>
@@ -38,7 +38,7 @@ export default function Privacy({ name, trader, email, address, card }) {
             <h2>Who else handles it</h2>
             <ul>
                 <li>The courier that returns your racquet receives your name and address.</li>
-                <li>Our website host (Vercel), our database provider (Turso) and our email provider (Resend) store or process information for us, under contracts that require them to protect it.</li>
+                <li>Our website host, which also forwards email sent to our address (Cloudflare), our database provider (Turso) and our email provider (Resend) store or process information for us, under contracts that require them to protect it.</li>
                 {card && <li>Stripe processes card payments as an independent controller, under its own <a href="https://stripe.com/gb/privacy" target="_blank" rel="noopener noreferrer">privacy policy</a>.</li>}
             </ul>
             <p>Some of these providers are based in, or use servers in, the United States. Where information leaves the UK, it is protected by the safeguards UK law requires, such as the UK International Data Transfer Addendum or the UK–US data bridge.</p>
@@ -47,7 +47,7 @@ export default function Privacy({ name, trader, email, address, card }) {
             <p>We keep order records for six years after the end of the tax year they belong to, because the law requires it, and then delete them. Messages sent through the contact form are deleted within 12 months of the conversation ending. If you agreed to reminders and offers, we use your details for them until you unsubscribe; after that we keep only your email address on a do-not-email list, so we never email you by mistake.</p>
 
             <h2>Cookies</h2>
-            <p>This website does not use tracking or advertising cookies, so we do not ask you to accept any. The only cookie it sets keeps the owner signed in to the order system. Stripe's checkout page may set its own cookies to process payments and prevent fraud.</p>
+            <p>This website does not use tracking or advertising cookies, so we do not ask you to accept any. The only cookie it sets keeps the owner signed in to the order system. Stripe's checkout page may set its own cookies to process payments and prevent fraud. We count page visits with Cloudflare Web Analytics, which uses no cookies, does not identify you and only gives us totals, such as how many people visited a page.</p>
 
             <h2>Your rights</h2>
             <p>You can ask us for a copy of the information we hold about you, ask us to correct it, ask us to delete it where we no longer need it, or object to how we use it. Email {mail} and we will reply within one month. If you are unhappy with how we have handled your information, you can complain to the Information Commissioner's Office at <a href="https://ico.org.uk" target="_blank" rel="noopener noreferrer">ico.org.uk</a>.</p>

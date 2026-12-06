@@ -18,7 +18,7 @@ export async function getServerSideProps() {
 export default function Terms({ name, trader, email, address, timing, how, card }) {
     const mail = <a href={'mailto:' + email}>{email}</a>;
     return (
-        <LegalPage title="Terms of service" updated="5 December 2026">
+        <LegalPage title="Terms of service" updated="5 December 2026" path="/terms" description="The terms for booking a racquet restring with StringBox: prices, payment, postage, turnaround, cancellations and your rights as a customer.">
             <p>These terms apply when you book a racquet restring with {name} through this website. Please read them before you book. You will be asked to agree to them when you book.</p>
 
             <h2>1. Who we are</h2>

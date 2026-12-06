@@ -1,12 +1,14 @@
 import '../app/globals.css';
 import Head from 'next/head';
+import { GOOGLE_SITE_VERIFICATION } from '@/lib/site';
 
 export default function MyApp({ Component, pageProps }) {
     return (
         <>
             <Head>
-                <title>StringBox | Racquet restringing by post or drop-off</title>
-                <meta name="description" content="Hand-strung tennis racquets with 40 years of experience. Book online, post or drop off your racquet, and track it until it is back with you." />
+                <title key="title">StringBox | Racquet restringing by post or drop-off</title>
+                <meta key="description" name="description" content="Hand-strung tennis racquets with 40 years of experience. Book online, post or drop off your racquet, and track it until it is back with you." />
+                <meta name="google-site-verification" content={GOOGLE_SITE_VERIFICATION} />
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
                 <link rel="icon" href="/favicon.ico" sizes="48x48" />
                 <link rel="icon" href="/icon.svg" type="image/svg+xml" />

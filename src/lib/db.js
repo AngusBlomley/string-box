@@ -16,7 +16,7 @@ const SCHEMA = [
     '  string_pence INTEGER NOT NULL, postage_pence INTEGER NOT NULL, total_pence INTEGER NOT NULL,',
     '  courier TEXT, tracking_number TEXT, paid_at TEXT,',
     '  promo_code TEXT, discount_pence INTEGER NOT NULL DEFAULT 0, scheduled_date TEXT, paid_via TEXT,',
-    '  multi_discount_pence INTEGER NOT NULL DEFAULT 0, marketing_opt_in INTEGER NOT NULL DEFAULT 0, reminder_sent_at TEXT',
+    '  multi_discount_pence INTEGER NOT NULL DEFAULT 0, marketing_opt_in INTEGER NOT NULL DEFAULT 0, reminder_sent_at TEXT, heard_from TEXT',
     ');',
     'CREATE TABLE IF NOT EXISTS events (',
     '  id INTEGER PRIMARY KEY AUTOINCREMENT, ref TEXT NOT NULL, status TEXT NOT NULL, at TEXT NOT NULL',
@@ -35,6 +35,7 @@ const LATER_COLUMNS = [
     'orders multi_discount_pence INTEGER NOT NULL DEFAULT 0',
     'outbox html TEXT',
     'orders marketing_opt_in INTEGER NOT NULL DEFAULT 0', 'orders reminder_sent_at TEXT',
+    'orders heard_from TEXT',
 ];
 
 function databaseUrl() {

@@ -2,10 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Footer from '@/components/globals/footer';
 import Header_global from '@/components/globals/headerGlobal';
+import Seo from '@/components/globals/seo';
 import { Field, inputClass, labelClass, buttonClass, formatDay } from '@/components/order/ui';
 import { STRINGS, PATTERNS, MAX_RACQUETS, MIN_TENSION, MAX_TENSION, quote, formatPence, multiRacquetOffer } from '@/lib/pricing';
 import { bankEnabled, paymentTiming, payWords } from '@/lib/business';
 import { cardEnabled } from '@/lib/stripe';
+import { HEARD_FROM } from '@/lib/heardFrom';
 
 export async function getServerSideProps() {
     return { props: { timing: paymentTiming(), card: cardEnabled(), bank: bankEnabled() } };
@@ -14,7 +16,7 @@ export async function getServerSideProps() {
 const EMPTY = {
     racquets: '1', racquetModel: '', stringType: STRINGS[0].id, tension: '52', pattern: 'standard', notes: '',
     method: 'post', addressLine1: '', addressLine2: '', city: '', postcode: '',
-    name: '', email: '', phone: '', website: '', promoCode: '', dropoffDate: '', agree: false, marketing: false,
+    name: '', email: '', phone: '', website: '', promoCode: '', dropoffDate: '', agree: false, marketing: false, heardFrom: '',
 };
 
 export default function Stringing({ timing, card, bank }) {
@@ -118,6 +120,11 @@ export default function Stringing({ timing, card, bank }) {
 
     return (
         <main className="font-karla">
+            <Seo
+                title="Book a Racquet Restring Online | StringBox"
+                description="Book a tennis racquet restring in two minutes. Choose your string and tension, pay by card, then post your racquet or drop it off in Donaghadee, County Down."
+                path="/stringing"
+            />
             <Header_global />
             <div className="min-h-screen bg-gray-100 pt-28 pb-16 px-4">
                 <form onSubmit={handleSubmit} noValidate className="max-w-3xl mx-auto bg-white shadow-lg p-8 max-sm:p-5 space-y-8">
@@ -245,6 +252,14 @@ export default function Stringing({ timing, card, bank }) {
                             </div>
                         )}
                         {(promoMessage || errors.promoCode) && <p className="text-sm text-clay-red mt-1" role="alert">{promoMessage || errors.promoCode}</p>}
+                    </div>
+
+                    <div>
+                        <label htmlFor="heardFrom" className={labelClass}>How did you hear about us? (optional)</label>
+                        <select id="heardFrom" name="heardFrom" value={form.heardFrom} onChange={set} className={inputClass + ' max-w-sm'}>
+                            <option value="">Choose one</option>
+                            {HEARD_FROM.map((h) => <option key={h.id} value={h.id}>{h.label}</option>)}
+                        </select>
                     </div>
 
                     <div className="bg-off-white border border-gray-200 rounded-md p-5">

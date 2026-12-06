@@ -4,6 +4,7 @@ import { STRINGS, formatPence } from './pricing';
 import { orderUrl } from './orders';
 import { applyPromo } from './promos';
 import { cardEnabled } from './stripe';
+import { heardFromLabel } from './heardFrom';
 
 // Every email is recorded in the outbox table. With RESEND_API_KEY set it is
 // also sent for real; without it the outbox page is the only place it shows.
@@ -260,6 +261,7 @@ export async function sendStatusEmails(order, base, kind) {
                 ...(order.phone ? [['Phone', order.phone]] : []),
                 ['Method', order.method === 'post' ? 'Post' : 'Drop-off' + (order.scheduled_date ? ' on ' + day(order.scheduled_date) : '')],
                 ['Pattern', order.pattern],
+                ...(order.heard_from ? [['Heard about us', heardFromLabel(order.heard_from)]] : []),
             ] },
             { rows: summaryRows(order) },
             ...(order.notes ? [{ p: 'Notes: ' + order.notes }] : []),

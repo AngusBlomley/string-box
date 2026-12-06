@@ -4,5 +4,6 @@ export const NAV_LINKS = [
     { href: '/#prices', label: 'Prices' },
     { href: '/stringing', label: 'Book a restring' },
     { href: '/track', label: 'Track my order' },
+    { href: '/blog', label: 'Advice' },
     { href: '/#contact', label: 'Contact' },
 ];

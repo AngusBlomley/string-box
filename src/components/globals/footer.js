@@ -9,6 +9,8 @@ function Footer() {
                 <span className="mx-2">·</span>
                 <Link href="/track" className="hover:underline">Track my order</Link>
                 <span className="mx-2">·</span>
+                <Link href="/blog" className="hover:underline">Stringing advice</Link>
+                <span className="mx-2">·</span>
                 <Link href="/terms" className="hover:underline">Terms</Link>
                 <span className="mx-2">·</span>
                 <Link href="/privacy" className="hover:underline">Privacy</Link>

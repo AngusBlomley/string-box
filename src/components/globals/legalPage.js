@@ -1,11 +1,11 @@
-import Head from 'next/head';
+import Seo from '@/components/globals/seo';
 import Footer from '@/components/globals/footer';
 import Header_global from '@/components/globals/headerGlobal';
 
-export default function LegalPage({ title, updated, children }) {
+export default function LegalPage({ title, updated, path, description, children }) {
     return (
         <main className="font-karla">
-            <Head><title>{title + ' | StringBox'}</title></Head>
+            <Seo title={title + ' | StringBox'} description={description || title + ' for StringBox racquet restringing.'} path={path} />
             <Header_global />
             <div className="min-h-screen bg-gray-100 pt-28 pb-16 px-4">
                 <article className="max-w-3xl mx-auto bg-white shadow-lg p-10 max-sm:p-6 leading-relaxed">

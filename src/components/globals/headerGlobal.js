@@ -8,7 +8,7 @@ import MobileMenu from './mobileMenu';
 export default function Header_global() {
     const router = useRouter();
 
-    const linkClass = (href) => 'header-link duration-200 px-2 py-2 rounded-sm' + (router.pathname === href ? ' active-link' : '');
+    const linkClass = (href) => 'header-link duration-200 px-2 py-2 rounded-sm' + (router.pathname === href || (href !== '/' && router.pathname.startsWith(href + '/')) ? ' active-link' : '');
 
     return (
         <header id="home" className="text-black bg-off-white flex items-center justify-between px-40 py-2 fixed top-0 left-0 right-0 h-20 max-lg:px-5 z-50 shadow-sm">
