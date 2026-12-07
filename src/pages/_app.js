@@ -1,6 +1,7 @@
 import '../app/globals.css';
 import Head from 'next/head';
 import { GOOGLE_SITE_VERIFICATION } from '@/lib/site';
+import AwayNotice from '@/components/globals/awayNotice';
 
 export default function MyApp({ Component, pageProps }) {
     return (
@@ -16,6 +17,7 @@ export default function MyApp({ Component, pageProps }) {
                 <meta name="theme-color" content="#2A3756" />
             </Head>
             <Component {...pageProps} />
+            <AwayNotice />
             {process.env.NEXT_PUBLIC_DEMO === '1' && (
                 <div className="print:hidden fixed bottom-0 inset-x-0 z-50 bg-clay-red text-white text-center text-sm font-karla px-4 py-2 shadow-lg">
                     Preview only. StringBox is not open yet and card payments are in test mode, so no real money is taken.

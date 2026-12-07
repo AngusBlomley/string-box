@@ -7,7 +7,8 @@ Last updated 6 December 2026.
 | What | Status |
 |---|---|
 | SEO fixes: own title, description and canonical link on every page; Open Graph share image; `LocalBusiness` schema; location in the home page title and `<h1>`; `robots.txt`; generated `sitemap.xml` | Live |
-| Blog at `/blog` ("Advice" in the menu) with 7 posts | Live |
+| Blog at `/blog` ("Advice" in the menu) with 9 posts (beginner strings and hybrid stringing added 7 December 2026) | Live |
+| Away mode until 5 February 2027 (owner away): notice bar, drop-offs from 5 Feb, post from 2 Feb | Live; switches off by itself |
 | "How did you hear about us?" at booking (order board and new-booking email) | Live |
 | Google Search Console: `sc-domain:stringbox.co.uk` (covers https, http and www), verified by DNS TXT under ablomley01; sitemap submitted | Done |
 | Bing Webmaster Tools: imported from Search Console (stringbox.co.uk only, with the sitemap) | Done |

@@ -8,6 +8,7 @@ import { STRINGS, PATTERNS, MAX_RACQUETS, MIN_TENSION, MAX_TENSION, quote, forma
 import { bankEnabled, paymentTiming, payWords } from '@/lib/business';
 import { cardEnabled } from '@/lib/stripe';
 import { HEARD_FROM } from '@/lib/heardFrom';
+import { longDay, postFrom } from '@/lib/away';
 
 export async function getServerSideProps() {
     return { props: { timing: paymentTiming(), card: cardEnabled(), bank: bankEnabled() } };
@@ -194,7 +195,12 @@ export default function Stringing({ timing, card, bank }) {
                                 <p className="text-sm text-gray-600 mt-2">We reserve a place for your racquet on the day you choose.</p>
                             </Field>
                         )}
-                        {form.method === 'post' && availability && availability.turnaround && (
+                        {form.method === 'post' && availability && availability.awayUntil && (
+                            <p className="bg-off-white border-l-4 border-midnight-blue px-4 py-3 text-sm">
+                                {"We're away until " + longDay(availability.awayUntil) + '. Please post your racquet from ' + longDay(postFrom(availability.awayUntil)) + ' so it arrives when we are back. It will be strung within a few working days of that.'}
+                            </p>
+                        )}
+                        {form.method === 'post' && availability && !availability.awayUntil && availability.turnaround && (
                             <p className="bg-off-white border-l-4 border-midnight-blue px-4 py-3 text-sm">
                                 {availability.turnaround === 1
                                     ? 'We have room right now: a racquet arriving today would be strung on our next working day.'

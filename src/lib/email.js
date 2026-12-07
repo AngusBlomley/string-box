@@ -5,6 +5,7 @@ import { orderUrl } from './orders';
 import { applyPromo } from './promos';
 import { cardEnabled } from './stripe';
 import { heardFromLabel } from './heardFrom';
+import { awayUntil, longDay, postFrom } from './away';
 
 // Every email is recorded in the outbox table. With RESEND_API_KEY set it is
 // also sent for real; without it the outbox page is the only place it shows.
@@ -180,7 +181,8 @@ function customerBlocks(order, base, kind) {
                             (order.method === 'dropoff' ? ' You can also pay in cash when you drop it off.' : '') },
                     ] : []),
                     ...(order.method === 'post'
-                        ? [{ p: 'Post your racquet to:' }, { lines: b.postalAddress },
+                        ? [...(awayUntil() ? [{ p: 'We are away until ' + longDay(awayUntil()) + '. Please post your racquet from ' + longDay(postFrom(awayUntil())) + ', so it arrives when we are back.' }] : []),
+                           { p: 'Post your racquet to:' }, { lines: b.postalAddress },
                            { p: 'Print your booking slip and put it inside the parcel. No printer? A handwritten note with your order reference ' + order.ref + ' and your name will do.' },
                            { button: { label: 'Print your booking slip', href: slip } }]
                         : [{ p: 'Drop your racquet off' + (order.scheduled_date ? ' on ' + day(order.scheduled_date) : '') + ':' },

@@ -1,4 +1,5 @@
 import { getDb } from './db';
+import { awayUntil } from './away';
 
 // How much stringing fits in a day. Counted in racquets, so a three-racquet
 // order takes three places. Both values come from the environment.
@@ -43,6 +44,9 @@ export async function upcomingDays(count, from) {
     const used = await loads();
     const out = [];
     let day = from || today();
+    // Nothing is strung while the owner is away.
+    const back = awayUntil(today());
+    if (back && day < back) day = back;
     for (let guard = 0; out.length < count && guard < 400; guard++) {
         if (isWorkDay(day, workDays)) out.push({ date: day, used: used[day] || 0, capacity, free: Math.max(0, capacity - (used[day] || 0)) });
         day = addDays(day, 1);
@@ -62,7 +66,8 @@ export async function earliestDay(racquets, from) {
 
 export async function dayHasRoom(date, racquets) {
     const { workDays } = scheduleSettings();
-    if (!isDate(date) || date < today() || !isWorkDay(date, workDays)) return false;
+    const back = awayUntil(today());
+    if (!isDate(date) || date < today() || (back && date < back) || !isWorkDay(date, workDays)) return false;
     const day = (await upcomingDays(1, date))[0];
     return Boolean(day) && day.date === date && fits(day, racquets);
 }

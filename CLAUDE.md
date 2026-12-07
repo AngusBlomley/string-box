@@ -46,6 +46,7 @@ All business logic is in `src/lib/`. Pages and API routes under `src/pages/` are
 - **How did you hear about us (`heardFrom.js`)**: an optional dropdown at booking stores an id from `HEARD_FROM` in `orders.heard_from`; it shows on the order board and in the owner's new-booking email. Use it with per-channel promo codes to see which promotion works.
 - **Abuse protection (`rateLimit.js`)**: a rate limiter kept in memory, so it is per server instance and turned off in development. Forms also have a hidden `website` field that only bots fill in.
 - **Build-time values**: `src/pages/index.js` uses `getStaticProps`, so `PAYMENT_TIMING` and whether card payment is on are fixed into the home page at build time. Changing either needs a rebuild.
+- **Away mode (`away.js`)**: `NEXT_PUBLIC_AWAY_UNTIL=YYYY-MM-DD` (the first day back, inlined at build) keeps bookings open but shows a notice bar on every page, starts drop-off days and all scheduling on that date, and asks posting customers (form and booking email) to post from three days before. It turns itself off on that date with no deploy.
 - **Preview mode**: `NEXT_PUBLIC_DEMO=1` shows a preview banner, keeps the draft note on `/terms` and `/privacy`, and sends `noindex` headers (`next.config.mjs`).
 
 ## Deployment
