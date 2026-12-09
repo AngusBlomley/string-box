@@ -15,6 +15,10 @@ function Footer() {
                 <span className="mx-2">·</span>
                 <Link href="/privacy" className="hover:underline">Privacy</Link>
             </p>
+            <p className="text-xs mt-2 opacity-60">
+                Website by{" "}
+                <a href="https://www.angusblomley.com/websites" className="underline hover:opacity-100">Angus Blomley</a>
+            </p>
         </footer>
     );
 }
